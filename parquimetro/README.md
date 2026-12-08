@@ -2,7 +2,7 @@
 
 Aplicación para administrar clientes, vehículos, espacios de estacionamiento, parquímetros, operadores, movimientos de estacionamiento y pagos.
 
-El proyecto está en etapa inicial: ya permite gestionar operadores, clientes, vehículos y los catálogos de sectores, ubicaciones, parquímetros y espacios de estacionamiento. También permite iniciar y cerrar movimientos; pagos e informes siguen en desarrollo.
+El proyecto está en etapa inicial: ya permite gestionar operadores, clientes, vehículos y los catálogos de sectores, ubicaciones, parquímetros y espacios de estacionamiento. También permite iniciar y cerrar movimientos, y registrar un pago completo para un movimiento cerrado. Los informes y el dashboard siguen en desarrollo.
 
 ## Tecnologías
 
@@ -47,8 +47,9 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 - La gestión de clientes y vehículos permite crear, listar, editar e inactivar/reactivar registros.
 - La gestión de maestros permite mantener sectores, ubicaciones, parquímetros y espacios; los registros se inactivan en vez de borrarse.
 - El registro de movimientos ocupa un espacio al ingresar y lo libera al cerrar; calcula el monto con la tarifa por minuto guardada al iniciar.
+- Los pagos se registran después del cierre, por el monto completo calculado, con forma de pago en efectivo, débito o crédito.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- Los pagos, informes y dashboard aún no están implementados.
+- Los informes y dashboard aún no están implementados.
 - No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
 
@@ -60,4 +61,4 @@ Consulta [la guía de arquitectura](docs/arquitectura.md) para ver la estructura
 php artisan test
 ```
 
-Hay pruebas para operadores, clientes, vehículos, catálogos y el ciclo de apertura/cierre de movimientos. A medida que se implementen más flujos, se debe agregar cobertura para pagos e informes.
+Hay pruebas para operadores, clientes, vehículos, catálogos, movimientos y pagos. A medida que se implementen más flujos, se debe agregar cobertura para informes.

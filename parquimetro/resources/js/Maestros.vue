@@ -154,6 +154,7 @@ onMounted(loadCatalogs);
             <a href="/maestros" aria-current="page">Maestros</a>
             <a href="/clientes-vehiculos">Clientes y vehículos</a>
             <a href="/movimientos">Movimientos</a>
+            <a href="/pagos">Pagos</a>
         </nav>
 
         <h1>Gestión de maestros</h1>

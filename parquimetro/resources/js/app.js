@@ -4,6 +4,7 @@ import App from './App.vue';
 import ClientesVehiculos from './ClientesVehiculos.vue';
 import Maestros from './Maestros.vue';
 import Movimientos from './Movimientos.vue';
+import Pagos from './Pagos.vue';
 
 const path = window.location.pathname;
 const page = path.startsWith('/maestros')
@@ -12,6 +13,8 @@ const page = path.startsWith('/maestros')
         ? ClientesVehiculos
         : path.startsWith('/movimientos')
             ? Movimientos
-            : App;
+            : path.startsWith('/pagos')
+                ? Pagos
+                : App;
 
 createApp(page).mount('#app');

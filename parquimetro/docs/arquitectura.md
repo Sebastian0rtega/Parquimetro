@@ -11,7 +11,7 @@ Este documento distingue entre lo que ya está implementado en el repositorio y 
 ```text
 parquimetro/
 ├── app/
-│   ├── Http/Controllers/  # Controladores de operadores, clientes, vehículos, catálogos y movimientos
+│   ├── Http/Controllers/  # Controladores de operadores, clientes, vehículos, catálogos, movimientos y pagos
 │   ├── Models/            # Modelos Eloquent y relaciones
 │   └── Providers/
 ├── bootstrap/             # Inicio y configuración del framework
@@ -39,7 +39,7 @@ Las responsabilidades siguen la estructura MVC de Laravel:
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los movimientos permiten registrar ingresos y salidas; pagos e informes todavía no están conectados.
+La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los movimientos permiten registrar ingresos y salidas, y los pagos registran el total de movimientos cerrados. Los informes todavía no están conectados.
 
 La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 
@@ -48,7 +48,7 @@ La gestión todavía no requiere autenticación ni autorización. Está pensada 
 ```text
 Cliente 1 ── N Vehículo
 Vehículo 1 ── N Movimiento
-Ubicación 1 ── N Espacio de estacionamiento 1 ── N Movimiento 1 ── N Pago
+Ubicación 1 ── N Espacio de estacionamiento 1 ── N Movimiento 1 ── 0..1 Pago
 
 Sector 1 ── N Ubicación 1 ── N Parquímetro 1 ── N Movimiento
 
@@ -62,7 +62,7 @@ Las relaciones corresponden a las claves foráneas actuales:
 - `parquimetros.ubicacion_id` relaciona parquímetros y ubicaciones.
 - `estacionamientos.ubicacion_id` relaciona cada espacio individual con su ubicación.
 - `movimientos.estacionamiento_id`, `vehiculo_id`, `parquimetro_id` y `operador_id` identifican el espacio, vehículo, parquímetro y operador de cada movimiento.
-- `pagos.movimiento_id` relaciona pagos y movimientos.
+- `pagos.movimiento_id` relaciona un pago completo con un movimiento cerrado; se permite como máximo un pago por movimiento.
 
 Las claves foráneas están configuradas con eliminación en cascada. Por eso, borrar un registro padre puede borrar también datos dependientes y, siguiendo la cadena, movimientos y pagos. Antes de habilitar eliminaciones desde la aplicación, hay que decidir si el historial debe conservarse.
 
@@ -74,7 +74,7 @@ Una primera versión podría funcionar así:
 2. Registrar clientes y asociarles uno o más vehículos.
 3. Al iniciar una estadía, el operador identifica el vehículo y el espacio, y crea un movimiento con la fecha y hora de ingreso, el operador y el parquímetro. El sistema guarda la tarifa por minuto vigente de la ubicación, ajustada por el signo y monto adicional del sector.
 4. Al finalizar, registra la fecha y hora de salida. El sistema calcula los minutos completos transcurridos y multiplica por la tarifa guardada al inicio, sin redondear minutos incompletos al alza. El espacio queda libre.
-5. Registra el pago asociado al movimiento, su fecha, forma de pago y estado.
+5. Después del cierre, registra un pago completo asociado al movimiento, con su fecha y forma de pago. Si todavía no hay un pago asociado, el movimiento aparece como pendiente de pago.
 6. Permite consultar movimientos y pagos para responder preguntas operacionales y generar reportes.
 
 La tarifa se configura como datos de ubicación y sector; los valores de ejemplo no están hardcodeados. Una tarifa ajustada negativa se rechaza. No se descuentan minutos gratis.
@@ -86,7 +86,7 @@ La tarifa se configura como datos de ubicación y sector; los valores de ejemplo
 - Confirmar si existen topes de cobro o reglas especiales por horario.
 - Acordar qué roles pueden administrar catálogos, registrar movimientos, anular pagos y consultar reportes.
 - Diseñar las rutas y validar los datos de cada operación.
-- Ampliar las pruebas para relaciones, límites de disponibilidad, cálculo de duración y pagos.
+- Ampliar las pruebas para relaciones, límites de disponibilidad, cálculo de duración y reportes.
 
 ## Convenciones recomendadas
 

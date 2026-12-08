@@ -27,19 +27,21 @@ parquimetro/
 │   └── views/             # Vistas Blade
 ├── routes/
 │   ├── console.php
-│   └── web.php            # Actualmente solo presenta la página inicial
+│   └── web.php            # Página inicial y rutas de gestión de operadores
 ├── storage/               # Archivos, caché y logs generados
 └── tests/                 # Pruebas iniciales de Laravel
 ```
 
-Las responsabilidades previstas siguen la estructura MVC de Laravel:
+Las responsabilidades siguen la estructura MVC de Laravel:
 
 1. Las rutas reciben una solicitud y la dirigen al controlador correspondiente.
 2. Los controladores validan la entrada y coordinan la operación.
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-Hoy solo están listas las migraciones, los modelos y los esqueletos de controladores. No hay rutas de recursos ni operaciones de negocio conectadas todavía.
+La gestión de operadores es el primer flujo conectado: usa rutas web, un controlador, validación de servidor y una interfaz Vue. Los controladores de las demás entidades siguen vacíos; sus flujos todavía no están conectados.
+
+La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 
 ## Entidades y relaciones actuales
 
@@ -85,7 +87,7 @@ La tarifa podría partir de la tarifa de la ubicación y aplicar el ajuste del s
 - Definir las reglas de tarifa y el tratamiento de una estadía todavía abierta (`hora_salida` es nullable).
 - Acordar qué roles pueden administrar catálogos, registrar movimientos, anular pagos y consultar reportes.
 - Diseñar las rutas y validar los datos de cada operación.
-- Agregar pruebas específicas para relaciones, límites de disponibilidad, cálculo de duración y pagos.
+- Ampliar las pruebas para relaciones, límites de disponibilidad, cálculo de duración y pagos.
 
 ## Convenciones recomendadas
 

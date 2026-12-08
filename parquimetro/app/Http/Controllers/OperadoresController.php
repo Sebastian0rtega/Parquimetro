@@ -3,63 +3,81 @@
 namespace App\Http\Controllers;
 
 use App\Models\Operadores;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class OperadoresController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        return view('welcome');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function data(): JsonResponse
     {
-        //
+        $operadores = Operadores::query()
+            ->orderBy('nombre')
+            ->get(['id', 'Rut', 'nombre', 'estado']);
+
+        return response()->json($operadores);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'Rut' => ['required', 'string', 'max:255', Rule::unique('operadores', 'Rut')],
+            'nombre' => ['required', 'string', 'max:255'],
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ], [
+            'Rut.required' => 'El RUT es obligatorio.',
+            'Rut.unique' => 'Ya existe un operador con este RUT.',
+            'nombre.required' => 'El nombre es obligatorio.',
+            'estado.required' => 'Selecciona un estado.',
+            'estado.in' => 'El estado seleccionado no es válido.',
+        ]);
+
+        $operador = Operadores::create($validated);
+
+        return response()->json($operador, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Operadores $operadores)
+    public function update(Request $request, Operadores $operadores): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'Rut' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('operadores', 'Rut')->ignore($operadores->getKey()),
+            ],
+            'nombre' => ['required', 'string', 'max:255'],
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ], [
+            'Rut.required' => 'El RUT es obligatorio.',
+            'Rut.unique' => 'Ya existe un operador con este RUT.',
+            'nombre.required' => 'El nombre es obligatorio.',
+            'estado.required' => 'Selecciona un estado.',
+            'estado.in' => 'El estado seleccionado no es válido.',
+        ]);
+
+        $operadores->update($validated);
+
+        return response()->json($operadores->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Operadores $operadores)
+    public function updateStatus(Request $request, Operadores $operadores): JsonResponse
     {
-        //
-    }
+        $validated = $request->validate([
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ], [
+            'estado.required' => 'Selecciona un estado.',
+            'estado.in' => 'El estado seleccionado no es válido.',
+        ]);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Operadores $operadores)
-    {
-        //
-    }
+        $operadores->update($validated);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Operadores $operadores)
-    {
-        //
+        return response()->json($operadores->refresh());
     }
 }

@@ -2,13 +2,13 @@
 
 Aplicación para administrar clientes, vehículos, espacios de estacionamiento, parquímetros, operadores, movimientos de estacionamiento y pagos.
 
-El proyecto está en etapa inicial: el esquema de base de datos y los modelos Eloquent están creados, y existen controladores de recurso como esqueletos. Las rutas y los procesos de negocio todavía no están implementados.
+El proyecto está en etapa inicial: el primer flujo funcional es la gestión de operadores. El resto de los controladores y procesos de negocio todavía está en desarrollo.
 
 ## Tecnologías
 
 - PHP 8.3 o superior y Laravel 13.
 - SQLite como base de datos local predeterminada.
-- Vue 3 y Vite para los recursos de frontend.
+- Vue 3 y Vite para la interfaz.
 - Composer y Node.js/npm para dependencias.
 
 ## Preparar el entorno en Windows
@@ -43,9 +43,11 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 ## Estado actual
 
 - Las migraciones y claves foráneas definen las entidades del dominio.
+- La gestión de operadores permite listar, crear, editar e inactivar/reactivar operadores.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- Los controladores tienen los métodos CRUD generados, todavía vacíos.
-- La única ruta web es la página inicial de Laravel; aún no hay flujos del sistema disponibles.
+- Los controladores de las otras entidades siguen como esqueletos.
+- El resto de los flujos del sistema aún no está implementado.
+- No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
 
 Consulta [la guía de arquitectura](docs/arquitectura.md) para ver la estructura, las relaciones y una propuesta de flujo funcional.
@@ -56,4 +58,4 @@ Consulta [la guía de arquitectura](docs/arquitectura.md) para ver la estructura
 php artisan test
 ```
 
-Las pruebas actuales son las de inicio de Laravel. A medida que se implementen los flujos del dominio, se deben agregar pruebas específicas para migraciones, relaciones, tarifas, movimientos y pagos.
+Hay pruebas para cargar la gestión de operadores, crear, editar e inactivar operadores, y rechazar RUT duplicados. A medida que se implementen más flujos, se debe agregar cobertura para disponibilidad, tarifas, movimientos y pagos.

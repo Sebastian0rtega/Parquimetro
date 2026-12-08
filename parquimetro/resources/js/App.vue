@@ -114,6 +114,7 @@ onMounted(loadOperators);
             <a href="/operadores" aria-current="page">Operadores</a>
             <a href="/maestros">Maestros</a>
             <a href="/clientes-vehiculos">Clientes y vehículos</a>
+            <a href="/movimientos">Movimientos</a>
         </nav>
 
         <h1>Gestión de operadores</h1>

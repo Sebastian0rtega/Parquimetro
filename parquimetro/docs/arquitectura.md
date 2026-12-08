@@ -11,7 +11,7 @@ Este documento distingue entre lo que ya está implementado en el repositorio y 
 ```text
 parquimetro/
 ├── app/
-│   ├── Http/Controllers/  # Controladores de operadores, clientes, vehículos y catálogos
+│   ├── Http/Controllers/  # Controladores de operadores, clientes, vehículos, catálogos y movimientos
 │   ├── Models/            # Modelos Eloquent y relaciones
 │   └── Providers/
 ├── bootstrap/             # Inicio y configuración del framework
@@ -27,7 +27,7 @@ parquimetro/
 │   └── views/             # Vistas Blade
 ├── routes/
 │   ├── console.php
-│   └── web.php            # Página inicial y rutas de gestión de operadores
+│   └── web.php            # Páginas y rutas de las funciones implementadas
 ├── storage/               # Archivos, caché y logs generados
 └── tests/                 # Pruebas iniciales de Laravel
 ```
@@ -39,7 +39,7 @@ Las responsabilidades siguen la estructura MVC de Laravel:
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los flujos de movimientos, pagos e informes todavía no están conectados.
+La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los movimientos permiten registrar ingresos y salidas; pagos e informes todavía no están conectados.
 
 La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 
@@ -72,18 +72,18 @@ Una primera versión podría funcionar así:
 
 1. Administrar catálogos: sectores, ubicaciones, parquímetros y espacios de estacionamiento.
 2. Registrar clientes y asociarles uno o más vehículos.
-3. Al iniciar una estadía, el operador identifica el vehículo y el espacio, y crea un movimiento con la hora de ingreso, el operador y el parquímetro.
-4. Al finalizar, registra la hora de salida y calcula la duración y el monto.
+3. Al iniciar una estadía, el operador identifica el vehículo y el espacio, y crea un movimiento con la fecha y hora de ingreso, el operador y el parquímetro. El sistema guarda la tarifa por minuto vigente de la ubicación, ajustada por el signo y monto adicional del sector.
+4. Al finalizar, registra la fecha y hora de salida. El sistema calcula los minutos completos transcurridos y multiplica por la tarifa guardada al inicio, sin redondear minutos incompletos al alza. El espacio queda libre.
 5. Registra el pago asociado al movimiento, su fecha, forma de pago y estado.
 6. Permite consultar movimientos y pagos para responder preguntas operacionales y generar reportes.
 
-La tarifa podría partir de la tarifa de la ubicación y aplicar el ajuste del sector, pero todavía deben definirse las reglas exactas: unidad de cobro, fracciones, redondeo, tolerancias, topes y moneda. No se debe asumir una fórmula hasta confirmar esos criterios.
+La tarifa se configura como datos de ubicación y sector; los valores de ejemplo no están hardcodeados. Una tarifa ajustada negativa se rechaza. No se descuentan minutos gratis.
 
 ## Pendiente antes de implementar los flujos
 
 - Confirmar si un movimiento puede tener varios pagos o exactamente uno. El modelo actual permite varios.
 - Definir si se debe conservar el historial cuando se elimina un cliente, vehículo u otro registro relacionado.
-- Definir las reglas de tarifa y el tratamiento de una estadía todavía abierta (`hora_salida` es nullable).
+- Confirmar si existen topes de cobro o reglas especiales por horario.
 - Acordar qué roles pueden administrar catálogos, registrar movimientos, anular pagos y consultar reportes.
 - Diseñar las rutas y validar los datos de cada operación.
 - Ampliar las pruebas para relaciones, límites de disponibilidad, cálculo de duración y pagos.

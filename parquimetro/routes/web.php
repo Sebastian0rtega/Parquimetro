@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\EstacionamientosController;
+use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\OperadoresController;
 use App\Http\Controllers\ParquimetrosController;
 use App\Http\Controllers\SectoresController;
@@ -20,6 +21,8 @@ Route::patch('/operadores/{operadores}/estado', [OperadoresController::class, 'u
 Route::view('/maestros', 'welcome', ['title' => 'Gestión de maestros'])->name('maestros.index');
 Route::view('/clientes-vehiculos', 'welcome', ['title' => 'Gestión de clientes y vehículos'])
     ->name('clientes-vehiculos.index');
+Route::view('/movimientos', 'welcome', ['title' => 'Registro de movimientos'])
+    ->name('movimientos.index');
 
 Route::get('/clientes/datos', [ClientesController::class, 'data'])->name('clientes.data');
 Route::post('/clientes', [ClientesController::class, 'store'])->name('clientes.store');
@@ -32,6 +35,12 @@ Route::post('/vehiculos', [VehiculosController::class, 'store'])->name('vehiculo
 Route::put('/vehiculos/{vehiculos}', [VehiculosController::class, 'update'])->name('vehiculos.update');
 Route::patch('/vehiculos/{vehiculos}/estado', [VehiculosController::class, 'updateStatus'])
     ->name('vehiculos.update-status');
+
+Route::get('/movimientos/datos', [MovimientosController::class, 'data'])->name('movimientos.data');
+Route::get('/movimientos/opciones', [MovimientosController::class, 'options'])->name('movimientos.options');
+Route::post('/movimientos', [MovimientosController::class, 'store'])->name('movimientos.store');
+Route::patch('/movimientos/{movimientos}/cerrar', [MovimientosController::class, 'close'])
+    ->name('movimientos.close');
 
 Route::get('/sectores/datos', [SectoresController::class, 'data'])->name('sectores.data');
 Route::post('/sectores', [SectoresController::class, 'store'])->name('sectores.store');

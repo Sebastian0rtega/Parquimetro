@@ -117,6 +117,7 @@ onMounted(loadOperators);
             <a href="/clientes-vehiculos">Clientes y vehículos</a>
             <a href="/movimientos">Movimientos</a>
             <a href="/pagos">Pagos</a>
+            <a href="/historial-movimientos">Historial</a>
         </nav>
 
         <h1>Gestión de operadores</h1>

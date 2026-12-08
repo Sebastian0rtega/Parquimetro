@@ -192,13 +192,69 @@ td {
     background: #fa914e;
 }
 
+.history-page {
+    max-width: 1600px;
+}
+
+.history-breadcrumb {
+    margin-bottom: 8px;
+    color: #b73524;
+    font-weight: bold;
+}
+
+.history-filters {
+    max-width: none;
+    grid-template-columns: repeat(6, minmax(120px, 1fr)) auto auto;
+    align-items: end;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #fce1e4;
+}
+
+.history-filters div {
+    display: grid;
+    gap: 6px;
+}
+
+.history-filters label {
+    font-weight: bold;
+}
+
+.history-filters button {
+    align-self: end;
+}
+
+.history-export {
+    border: 0;
+    border-radius: 4px;
+    background: #35b5c5;
+    color: #fff;
+}
+
+.history-table-wrapper {
+    overflow-x: auto;
+}
+
+.history-table {
+    min-width: 1250px;
+}
+
+.history-table th {
+    background: #e92741;
+    color: #fff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 @media (max-width: 600px) {
     .catalog-page {
         overflow-x: auto;
     }
 
     .dashboard-filters,
-    .dashboard-grid {
+    .dashboard-grid,
+    .history-filters {
         grid-template-columns: 1fr;
     }
 

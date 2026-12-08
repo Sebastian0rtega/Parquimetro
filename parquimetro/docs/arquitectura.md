@@ -39,7 +39,7 @@ Las responsabilidades siguen la estructura MVC de Laravel:
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los movimientos permiten registrar ingresos y salidas, y los pagos registran el total de movimientos cerrados. El dashboard resume la ocupación y la recaudación por fecha y sector; los informes de historial y recaudación todavía no están conectados.
+La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los movimientos permiten registrar ingresos y salidas, y los pagos registran el total de movimientos cerrados. El dashboard resume la ocupación y la recaudación por fecha y sector. El historial permite consultar movimientos con filtros y exportarlos a CSV; los informes de recaudación agrupados todavía no están conectados.
 
 La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 

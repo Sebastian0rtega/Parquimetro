@@ -15,11 +15,16 @@ class Movimientos extends Model
         'vehiculo_id',
         'parquimetro_id',
         'operador_id',
-        'fecha',
-        'hora_ingreso',
-        'hora_salida',
+        'fecha_hora_ingreso',
+        'fecha_hora_salida',
         'minutos_totales',
+        'tarifa_aplicada',
         'monto_calculado',
+    ];
+
+    protected $casts = [
+        'fecha_hora_ingreso' => 'datetime',
+        'fecha_hora_salida' => 'datetime',
     ];
 
     public function estacionamiento(): BelongsTo

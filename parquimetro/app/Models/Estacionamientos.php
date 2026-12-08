@@ -14,6 +14,11 @@ class Estacionamientos extends Model
         'ubicacion_id',
         'codigo_espacio',
         'estado',
+        'ocupado',
+    ];
+
+    protected $casts = [
+        'ocupado' => 'boolean',
     ];
 
     public function ubicacion(): BelongsTo

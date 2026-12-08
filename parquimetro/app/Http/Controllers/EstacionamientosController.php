@@ -6,6 +6,7 @@ use App\Models\Estacionamientos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class EstacionamientosController extends Controller
 {
@@ -15,7 +16,7 @@ class EstacionamientosController extends Controller
             Estacionamientos::query()
                 ->with('ubicacion.sector:id,nombre')
                 ->orderBy('codigo_espacio')
-                ->get(['id', 'ubicacion_id', 'codigo_espacio', 'estado'])
+                ->get(['id', 'ubicacion_id', 'codigo_espacio', 'estado', 'ocupado'])
         );
     }
 
@@ -28,6 +29,7 @@ class EstacionamientosController extends Controller
 
     public function update(Request $request, Estacionamientos $estacionamientos): JsonResponse
     {
+        $this->ensureNotOccupied($estacionamientos);
         $estacionamientos->update($this->validateSpace($request, $estacionamientos));
 
         return response()->json($estacionamientos->refresh()->load('ubicacion.sector:id,nombre'));
@@ -35,12 +37,22 @@ class EstacionamientosController extends Controller
 
     public function updateStatus(Request $request, Estacionamientos $estacionamientos): JsonResponse
     {
+        $this->ensureNotOccupied($estacionamientos);
         $validated = $request->validate([
             'estado' => ['required', Rule::in(['disponible', 'no disponible'])],
         ]);
         $estacionamientos->update($validated);
 
         return response()->json($estacionamientos->refresh());
+    }
+
+    private function ensureNotOccupied(Estacionamientos $estacionamientos): void
+    {
+        if ($estacionamientos->ocupado) {
+            throw ValidationException::withMessages([
+                'estado' => 'No se puede modificar un espacio con un movimiento abierto.',
+            ]);
+        }
     }
 
     private function validateSpace(Request $request, ?Estacionamientos $espacio = null): array

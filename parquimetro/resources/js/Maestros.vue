@@ -153,6 +153,7 @@ onMounted(loadCatalogs);
             <a href="/operadores">Operadores</a>
             <a href="/maestros" aria-current="page">Maestros</a>
             <a href="/clientes-vehiculos">Clientes y vehículos</a>
+            <a href="/movimientos">Movimientos</a>
         </nav>
 
         <h1>Gestión de maestros</h1>
@@ -368,10 +369,10 @@ onMounted(loadCatalogs);
                         <tr v-for="espacio in estacionamientos" :key="espacio.id">
                             <td>{{ espacio.codigo_espacio }}</td>
                             <td>{{ espacio.ubicacion ? locationLabel(espacio.ubicacion) : 'Sin ubicación' }}</td>
-                            <td>{{ espacio.estado }}</td>
+                            <td>{{ espacio.ocupado ? 'Ocupado' : espacio.estado }}</td>
                             <td>
-                                <button type="button" @click="edit('estacionamientos', espacio)">Editar</button>
-                                <button type="button" @click="toggleAvailability('estacionamientos', espacio)">
+                                <button type="button" :disabled="espacio.ocupado" @click="edit('estacionamientos', espacio)">Editar</button>
+                                <button type="button" :disabled="espacio.ocupado" @click="toggleAvailability('estacionamientos', espacio)">
                                     {{ espacio.estado === 'disponible' ? 'Inactivar' : 'Reactivar' }}
                                 </button>
                             </td>

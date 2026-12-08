@@ -14,6 +14,7 @@ class Clientes extends Model
         'nombre',
         'telefono',
         'correo',
+        'estado',
     ];
 
     public function vehiculos(): HasMany

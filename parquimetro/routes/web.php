@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\EstacionamientosController;
 use App\Http\Controllers\OperadoresController;
 use App\Http\Controllers\ParquimetrosController;
 use App\Http\Controllers\SectoresController;
 use App\Http\Controllers\UbicacionesController;
+use App\Http\Controllers\VehiculosController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [OperadoresController::class, 'index'])->name('home');
@@ -16,6 +18,20 @@ Route::patch('/operadores/{operadores}/estado', [OperadoresController::class, 'u
     ->name('operadores.update-status');
 
 Route::view('/maestros', 'welcome', ['title' => 'Gestión de maestros'])->name('maestros.index');
+Route::view('/clientes-vehiculos', 'welcome', ['title' => 'Gestión de clientes y vehículos'])
+    ->name('clientes-vehiculos.index');
+
+Route::get('/clientes/datos', [ClientesController::class, 'data'])->name('clientes.data');
+Route::post('/clientes', [ClientesController::class, 'store'])->name('clientes.store');
+Route::put('/clientes/{clientes}', [ClientesController::class, 'update'])->name('clientes.update');
+Route::patch('/clientes/{clientes}/estado', [ClientesController::class, 'updateStatus'])
+    ->name('clientes.update-status');
+
+Route::get('/vehiculos/datos', [VehiculosController::class, 'data'])->name('vehiculos.data');
+Route::post('/vehiculos', [VehiculosController::class, 'store'])->name('vehiculos.store');
+Route::put('/vehiculos/{vehiculos}', [VehiculosController::class, 'update'])->name('vehiculos.update');
+Route::patch('/vehiculos/{vehiculos}/estado', [VehiculosController::class, 'updateStatus'])
+    ->name('vehiculos.update-status');
 
 Route::get('/sectores/datos', [SectoresController::class, 'data'])->name('sectores.data');
 Route::post('/sectores', [SectoresController::class, 'store'])->name('sectores.store');

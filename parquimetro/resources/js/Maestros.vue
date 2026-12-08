@@ -152,6 +152,7 @@ onMounted(loadCatalogs);
         <nav class="catalog-links" aria-label="Secciones">
             <a href="/operadores">Operadores</a>
             <a href="/maestros" aria-current="page">Maestros</a>
+            <a href="/clientes-vehiculos">Clientes y vehículos</a>
         </nav>
 
         <h1>Gestión de maestros</h1>

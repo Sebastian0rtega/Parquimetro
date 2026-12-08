@@ -14,6 +14,7 @@ class Vehiculos extends Model
         'cliente_id',
         'patente',
         'tipo_vehiculo',
+        'estado',
     ];
 
     public function cliente(): BelongsTo

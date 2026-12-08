@@ -113,6 +113,7 @@ onMounted(loadOperators);
         <nav class="catalog-links" aria-label="Secciones">
             <a href="/operadores" aria-current="page">Operadores</a>
             <a href="/maestros">Maestros</a>
+            <a href="/clientes-vehiculos">Clientes y vehículos</a>
         </nav>
 
         <h1>Gestión de operadores</h1>

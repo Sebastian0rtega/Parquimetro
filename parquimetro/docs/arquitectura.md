@@ -11,7 +11,7 @@ Este documento distingue entre lo que ya está implementado en el repositorio y 
 ```text
 parquimetro/
 ├── app/
-│   ├── Http/Controllers/  # Controladores de operadores y catálogos
+│   ├── Http/Controllers/  # Controladores de operadores, clientes, vehículos y catálogos
 │   ├── Models/            # Modelos Eloquent y relaciones
 │   └── Providers/
 ├── bootstrap/             # Inicio y configuración del framework
@@ -39,7 +39,7 @@ Las responsabilidades siguen la estructura MVC de Laravel:
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-La gestión de operadores y los catálogos de estacionamientos están conectados mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los flujos de clientes, vehículos, movimientos, pagos e informes todavía no están conectados.
+La gestión de operadores, clientes, vehículos y catálogos de estacionamientos está conectada mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los flujos de movimientos, pagos e informes todavía no están conectados.
 
 La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 

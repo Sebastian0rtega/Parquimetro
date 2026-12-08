@@ -155,6 +155,7 @@ onMounted(loadData);
             <a href="/maestros">Maestros</a>
             <a href="/clientes-vehiculos">Clientes y vehículos</a>
             <a href="/movimientos" aria-current="page">Movimientos</a>
+            <a href="/pagos">Pagos</a>
         </nav>
 
         <h1>Registro de movimientos</h1>

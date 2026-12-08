@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Movimientos extends Model
 {
@@ -47,8 +47,8 @@ class Movimientos extends Model
         return $this->belongsTo(Operadores::class, 'operador_id');
     }
 
-    public function pagos(): HasMany
+    public function pago(): HasOne
     {
-        return $this->hasMany(Pagos::class, 'movimiento_id');
+        return $this->hasOne(Pagos::class, 'movimiento_id');
     }
 }

@@ -17,6 +17,10 @@ class Pagos extends Model
         'estado',
     ];
 
+    protected $casts = [
+        'fecha_pago' => 'date',
+    ];
+
     public function movimiento(): BelongsTo
     {
         return $this->belongsTo(Movimientos::class, 'movimiento_id');

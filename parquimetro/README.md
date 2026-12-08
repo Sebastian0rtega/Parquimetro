@@ -50,8 +50,8 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 - Los pagos se registran después del cierre, por el monto completo calculado, con forma de pago en efectivo, débito o crédito.
 - El dashboard diario resume espacios ocupados/libres y recaudación por fecha y sector.
 - El historial permite filtrar movimientos por fecha, patente, sector, ubicación y operador, y exportarlos a CSV.
+- Los informes de recaudación agrupan pagos por operador, sector o ubicación y permiten exportarlos a CSV.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- Los informes de recaudación agrupados por operador, sector y ubicación aún no están implementados.
 - No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
 

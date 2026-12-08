@@ -4,6 +4,7 @@ use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EstacionamientosController;
 use App\Http\Controllers\HistorialMovimientosController;
+use App\Http\Controllers\InformesRecaudacionController;
 use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\OperadoresController;
 use App\Http\Controllers\PagosController;
@@ -31,6 +32,12 @@ Route::view('/dashboard', 'welcome', ['title' => 'Dashboard diario'])->name('das
 Route::get('/dashboard/datos', [DashboardController::class, 'data'])->name('dashboard.data');
 Route::view('/historial-movimientos', 'welcome', ['title' => 'Historial de movimientos'])
     ->name('historial-movimientos.index');
+Route::view('/informes-recaudacion', 'welcome', ['title' => 'Informes de recaudación'])
+    ->name('informes-recaudacion.index');
+Route::get('/informes-recaudacion/datos', [InformesRecaudacionController::class, 'data'])
+    ->name('informes-recaudacion.data');
+Route::get('/informes-recaudacion/opciones', [InformesRecaudacionController::class, 'options'])
+    ->name('informes-recaudacion.options');
 
 Route::get('/clientes/datos', [ClientesController::class, 'data'])->name('clientes.data');
 Route::post('/clientes', [ClientesController::class, 'store'])->name('clientes.store');

@@ -122,7 +122,10 @@ function operatorName(movement) {
 }
 
 function csvCell(value) {
-    return `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const text = String(value ?? '');
+    const safeText = /^[\t\r\n ]*[=+\-@]/.test(text) ? `'${text}` : text;
+
+    return `"${safeText.replace(/"/g, '""')}"`;
 }
 
 function exportCsv() {
@@ -190,6 +193,7 @@ onMounted(async () => {
             <a href="/movimientos">Movimientos</a>
             <a href="/pagos">Pagos</a>
             <a href="/historial-movimientos" aria-current="page">Historial</a>
+            <a href="/informes-recaudacion">Informes</a>
         </nav>
 
         <p class="history-breadcrumb">Informes / Movimientos del día</p>

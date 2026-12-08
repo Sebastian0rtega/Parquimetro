@@ -4,6 +4,7 @@ import App from './App.vue';
 import ClientesVehiculos from './ClientesVehiculos.vue';
 import Dashboard from './Dashboard.vue';
 import HistorialMovimientos from './HistorialMovimientos.vue';
+import InformesRecaudacion from './InformesRecaudacion.vue';
 import Maestros from './Maestros.vue';
 import Movimientos from './Movimientos.vue';
 import Pagos from './Pagos.vue';
@@ -15,12 +16,14 @@ const page = path.startsWith('/maestros')
         ? Dashboard
         : path.startsWith('/historial-movimientos')
             ? HistorialMovimientos
-            : path.startsWith('/clientes-vehiculos')
-                ? ClientesVehiculos
-                : path.startsWith('/movimientos')
-                    ? Movimientos
-                    : path.startsWith('/pagos')
-                        ? Pagos
-                        : App;
+            : path.startsWith('/informes-recaudacion')
+                ? InformesRecaudacion
+                : path.startsWith('/clientes-vehiculos')
+                    ? ClientesVehiculos
+                    : path.startsWith('/movimientos')
+                        ? Movimientos
+                        : path.startsWith('/pagos')
+                            ? Pagos
+                            : App;
 
 createApp(page).mount('#app');

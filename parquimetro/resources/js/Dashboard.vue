@@ -73,6 +73,7 @@ onMounted(loadDashboard);
             <a href="/movimientos">Movimientos</a>
             <a href="/pagos">Pagos</a>
             <a href="/historial-movimientos">Historial</a>
+            <a href="/informes-recaudacion">Informes</a>
         </nav>
 
         <h1>Dashboard diario</h1>

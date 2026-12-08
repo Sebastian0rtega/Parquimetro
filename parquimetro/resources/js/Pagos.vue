@@ -117,6 +117,7 @@ onMounted(loadMovements);
             <a href="/movimientos">Movimientos</a>
             <a href="/pagos" aria-current="page">Pagos</a>
             <a href="/historial-movimientos">Historial</a>
+            <a href="/informes-recaudacion">Informes</a>
         </nav>
 
         <h1>Registro de pagos</h1>

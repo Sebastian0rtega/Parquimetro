@@ -247,6 +247,67 @@ td {
     white-space: nowrap;
 }
 
+.report-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 20px;
+}
+
+.revenue-report-page {
+    max-width: 1400px;
+}
+
+.report-tabs button {
+    border: 0;
+    border-radius: 6px 6px 0 0;
+    background: #f7c6c1;
+    color: #a93624;
+    font-weight: bold;
+}
+
+.report-tabs button[aria-pressed="true"] {
+    background: #e92741;
+    color: #fff;
+}
+
+.revenue-report-filters {
+    max-width: none;
+    grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) minmax(220px, 2fr) auto auto;
+    align-items: end;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 0 8px 8px 8px;
+    background: #fce1e4;
+}
+
+.revenue-report-filters div {
+    display: grid;
+    gap: 6px;
+}
+
+.revenue-report-filters label {
+    font-weight: bold;
+}
+
+.revenue-report-table {
+    min-width: 900px;
+}
+
+.revenue-report-table th {
+    background: #e92741;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.revenue-report-table td:not(:first-child),
+.revenue-report-table th:not(:first-child) {
+    text-align: right;
+}
+
+.revenue-report-table tfoot th {
+    background: #078b08;
+}
+
 @media (max-width: 600px) {
     .catalog-page {
         overflow-x: auto;
@@ -254,7 +315,8 @@ td {
 
     .dashboard-filters,
     .dashboard-grid,
-    .history-filters {
+    .history-filters,
+    .revenue-report-filters {
         grid-template-columns: 1fr;
     }
 

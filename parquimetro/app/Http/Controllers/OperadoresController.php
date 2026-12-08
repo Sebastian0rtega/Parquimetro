@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Operadores;
+use App\Rules\UniqueChileanRut;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,12 +28,17 @@ class OperadoresController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'Rut' => ['required', 'string', 'max:255', Rule::unique('operadores', 'Rut')],
+            'Rut' => [
+                'bail',
+                'required',
+                'string',
+                'max:255',
+                new UniqueChileanRut('operadores', null, 'Ya existe un operador con este RUT.'),
+            ],
             'nombre' => ['required', 'string', 'max:255'],
             'estado' => ['required', Rule::in(['activo', 'inactivo'])],
         ], [
             'Rut.required' => 'El RUT es obligatorio.',
-            'Rut.unique' => 'Ya existe un operador con este RUT.',
             'nombre.required' => 'El nombre es obligatorio.',
             'estado.required' => 'Selecciona un estado.',
             'estado.in' => 'El estado seleccionado no es válido.',
@@ -47,16 +53,20 @@ class OperadoresController extends Controller
     {
         $validated = $request->validate([
             'Rut' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('operadores', 'Rut')->ignore($operadores->getKey()),
+                new UniqueChileanRut(
+                    'operadores',
+                    $operadores->getKey(),
+                    'Ya existe un operador con este RUT.'
+                ),
             ],
             'nombre' => ['required', 'string', 'max:255'],
             'estado' => ['required', Rule::in(['activo', 'inactivo'])],
         ], [
             'Rut.required' => 'El RUT es obligatorio.',
-            'Rut.unique' => 'Ya existe un operador con este RUT.',
             'nombre.required' => 'El nombre es obligatorio.',
             'estado.required' => 'Selecciona un estado.',
             'estado.in' => 'El estado seleccionado no es válido.',

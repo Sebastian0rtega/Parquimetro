@@ -6,6 +6,7 @@ use App\Models\Ubicaciones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UbicacionesController extends Controller
 {
@@ -29,7 +30,18 @@ class UbicacionesController extends Controller
 
     public function update(Request $request, Ubicaciones $ubicaciones): JsonResponse
     {
-        $ubicaciones->update($this->validateLocation($request, $ubicaciones));
+        $validated = $this->validateLocation($request, $ubicaciones);
+
+        if (
+            (int) $validated['sector_id'] !== (int) $ubicaciones->sector_id
+            && $ubicaciones->estacionamientos()->whereHas('movimientos')->exists()
+        ) {
+            throw ValidationException::withMessages([
+                'sector_id' => 'No se puede cambiar de sector una ubicación con movimientos históricos.',
+            ]);
+        }
+
+        $ubicaciones->update($validated);
 
         return response()->json($ubicaciones->refresh()->load('sector:id,nombre'));
     }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Clientes;
 use App\Models\Estacionamientos;
+use App\Models\Movimientos;
 use App\Models\Operadores;
 use App\Models\Parquimetros;
 use App\Models\Sectores;
@@ -54,6 +55,81 @@ class MovimientosTest extends TestCase
             'estado' => 'no disponible',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['estado']);
+    }
+
+    public function test_movement_requires_an_active_client_location_and_sector(): void
+    {
+        $records = $this->createMovementRecords();
+        $records['location']->update(['disponibilidad' => 'no disponible']);
+
+        $this->getJson('/movimientos/opciones')
+            ->assertOk()
+            ->assertJsonPath('estacionamientos', []);
+
+        $this->postJson('/movimientos', $this->movementData($records))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['estacionamiento_id']);
+
+        $records['location']->update(['disponibilidad' => 'disponible']);
+        $records['sector']->update(['disponibilidad' => 'no disponible']);
+
+        $this->getJson('/movimientos/opciones')
+            ->assertOk()
+            ->assertJsonPath('estacionamientos', []);
+
+        $this->postJson('/movimientos', $this->movementData($records))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['estacionamiento_id']);
+
+        $records['sector']->update(['disponibilidad' => 'disponible']);
+        $records['client']->update(['estado' => 'inactivo']);
+
+        $this->getJson('/movimientos/opciones')
+            ->assertOk()
+            ->assertJsonPath('vehiculos', []);
+
+        $this->postJson('/movimientos', $this->movementData($records))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['vehiculo_id']);
+    }
+
+    public function test_space_cannot_be_reassigned_after_it_has_movement_history(): void
+    {
+        $records = $this->createMovementRecords();
+        $this->createClosedMovement($records);
+        $otherLocation = Ubicaciones::create([
+            'sector_id' => $records['sector']->id,
+            'nombre' => 'Otra ubicación',
+            'tarifa' => 25,
+            'disponibilidad' => 'disponible',
+        ]);
+
+        $this->putJson("/estacionamientos/{$records['space']->id}", [
+            'ubicacion_id' => $otherLocation->id,
+            'codigo_espacio' => $records['space']->codigo_espacio,
+            'estado' => 'disponible',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['ubicacion_id']);
+    }
+
+    public function test_location_cannot_be_reassigned_to_another_sector_after_movement_history(): void
+    {
+        $records = $this->createMovementRecords();
+        $this->createClosedMovement($records);
+        $otherSector = Sectores::create([
+            'nombre' => 'Otro sector',
+            'tarifa_adicional' => 0,
+            'signo' => '+',
+            'disponibilidad' => 'disponible',
+        ]);
+
+        $this->putJson("/ubicaciones/{$records['location']->id}", [
+            'sector_id' => $otherSector->id,
+            'nombre' => $records['location']->nombre,
+            'tarifa' => $records['location']->tarifa,
+            'disponibilidad' => 'disponible',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['sector_id']);
     }
 
     public function test_closing_movement_supports_midnight_and_does_not_round_minutes_up(): void
@@ -206,5 +282,20 @@ class MovimientosTest extends TestCase
             'parquimetro_id' => $records['meter']->id,
             'operador_id' => $records['operator']->id,
         ];
+    }
+
+    private function createClosedMovement(array $records): Movimientos
+    {
+        return Movimientos::create([
+            'estacionamiento_id' => $records['space']->id,
+            'vehiculo_id' => $records['vehicle']->id,
+            'parquimetro_id' => $records['meter']->id,
+            'operador_id' => $records['operator']->id,
+            'fecha_hora_ingreso' => '2026-12-08 10:00:00',
+            'fecha_hora_salida' => '2026-12-08 10:05:00',
+            'minutos_totales' => 5,
+            'tarifa_aplicada' => 30,
+            'monto_calculado' => 150,
+        ]);
     }
 }

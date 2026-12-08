@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Clientes;
+use App\Rules\UniqueChileanRut;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,22 +46,24 @@ class ClientesController extends Controller
 
     private function validateClient(Request $request, ?Clientes $cliente = null): array
     {
-        $rutRule = Rule::unique('clientes', 'rut');
+        $rutRule = new UniqueChileanRut(
+            'clientes',
+            $cliente?->getKey(),
+            'Ya existe un cliente con este RUT.'
+        );
         $emailRule = Rule::unique('clientes', 'correo');
 
         if ($cliente !== null) {
-            $rutRule->ignore($cliente->getKey());
             $emailRule->ignore($cliente->getKey());
         }
 
         return $request->validate([
-            'rut' => ['required', 'string', 'max:255', $rutRule],
+            'rut' => ['bail', 'required', 'string', 'max:255', $rutRule],
             'nombre' => ['required', 'string', 'max:255'],
             'telefono' => ['required', 'string', 'max:255'],
             'correo' => ['required', 'email', 'max:255', $emailRule],
             'estado' => ['required', Rule::in(['activo', 'inactivo'])],
         ], [
-            'rut.unique' => 'Ya existe un cliente con este RUT.',
             'correo.email' => 'Ingresa un correo válido.',
             'correo.unique' => 'Ya existe un cliente con este correo.',
         ]);

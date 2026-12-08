@@ -35,6 +35,9 @@ class MovimientosController extends Controller
         return response()->json([
             'vehiculos' => Vehiculos::query()
                 ->where('estado', 'activo')
+                ->whereHas('cliente', function ($query): void {
+                    $query->where('estado', 'activo');
+                })
                 ->with('cliente:id,rut,nombre')
                 ->orderBy('patente')
                 ->get(['id', 'cliente_id', 'patente', 'tipo_vehiculo']),
@@ -42,11 +45,23 @@ class MovimientosController extends Controller
                 ->where('estado', 'disponible')
                 ->where('ocupado', false)
                 ->whereNotNull('ubicacion_id')
+                ->whereHas('ubicacion', function ($query): void {
+                    $query->where('disponibilidad', 'disponible')
+                        ->whereHas('sector', function ($sectorQuery): void {
+                            $sectorQuery->where('disponibilidad', 'disponible');
+                        });
+                })
                 ->with('ubicacion.sector:id,nombre')
                 ->orderBy('codigo_espacio')
                 ->get(['id', 'ubicacion_id', 'codigo_espacio']),
             'parquimetros' => Parquimetros::query()
                 ->where('disponibilidad', 'disponible')
+                ->whereHas('ubicacion', function ($query): void {
+                    $query->where('disponibilidad', 'disponible')
+                        ->whereHas('sector', function ($sectorQuery): void {
+                            $sectorQuery->where('disponibilidad', 'disponible');
+                        });
+                })
                 ->with('ubicacion:id,nombre,sector_id')
                 ->orderBy('codigo')
                 ->get(['id', 'ubicacion_id', 'codigo']),
@@ -70,13 +85,21 @@ class MovimientosController extends Controller
             $espacio = Estacionamientos::query()
                 ->with('ubicacion.sector')
                 ->findOrFail($validated['estacionamiento_id']);
-            $vehiculo = Vehiculos::findOrFail($validated['vehiculo_id']);
+            $vehiculo = Vehiculos::query()
+                ->with('cliente')
+                ->findOrFail($validated['vehiculo_id']);
             $parquimetro = Parquimetros::findOrFail($validated['parquimetro_id']);
             $operador = Operadores::findOrFail($validated['operador_id']);
 
             if ($vehiculo->estado !== 'activo') {
                 throw ValidationException::withMessages([
                     'vehiculo_id' => 'El vehículo seleccionado está inactivo.',
+                ]);
+            }
+
+            if ($vehiculo->cliente === null || $vehiculo->cliente->estado !== 'activo') {
+                throw ValidationException::withMessages([
+                    'vehiculo_id' => 'El cliente asociado al vehículo está inactivo.',
                 ]);
             }
 
@@ -89,6 +112,18 @@ class MovimientosController extends Controller
             if ($parquimetro->disponibilidad !== 'disponible') {
                 throw ValidationException::withMessages([
                     'parquimetro_id' => 'El parquímetro seleccionado no está disponible.',
+                ]);
+            }
+
+            if ($espacio->ubicacion?->disponibilidad !== 'disponible') {
+                throw ValidationException::withMessages([
+                    'estacionamiento_id' => 'La ubicación del espacio no está disponible.',
+                ]);
+            }
+
+            if ($espacio->ubicacion->sector?->disponibilidad !== 'disponible') {
+                throw ValidationException::withMessages([
+                    'estacionamiento_id' => 'El sector del espacio no está disponible.',
                 ]);
             }
 

@@ -7,9 +7,8 @@ use App\Models\Parquimetros;
 use App\Models\Sectores;
 use App\Models\Ubicaciones;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class MaestrosTest extends TestCase
+class MaestrosTest extends AuthenticatedTestCase
 {
     use RefreshDatabase;
 

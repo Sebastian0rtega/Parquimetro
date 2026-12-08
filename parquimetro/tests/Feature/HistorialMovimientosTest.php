@@ -13,9 +13,8 @@ use App\Models\Ubicaciones;
 use App\Models\Vehiculos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\TestCase;
 
-class HistorialMovimientosTest extends TestCase
+class HistorialMovimientosTest extends AuthenticatedTestCase
 {
     use RefreshDatabase;
 

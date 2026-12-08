@@ -12,9 +12,8 @@ use App\Models\Sectores;
 use App\Models\Ubicaciones;
 use App\Models\Vehiculos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class DashboardTest extends TestCase
+class DashboardTest extends AuthenticatedTestCase
 {
     use RefreshDatabase;
 

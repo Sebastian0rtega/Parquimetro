@@ -155,31 +155,76 @@ onMounted(loadData);
         <template v-else>
             <section v-if="activeSection === 'clientes'">
                 <h2>{{ editing.clientes ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('clientes')">
+                <form
+                    class="catalog-form needs-validation"
+                    novalidate
+                    v-bootstrap-validation
+                    @submit.prevent="save('clientes')"
+                >
                     <label for="cliente-rut">RUT</label>
-                    <input id="cliente-rut" v-model.trim="forms.clientes.rut" required>
+                    <input
+                        id="cliente-rut"
+                        v-model.trim="forms.clientes.rut"
+                        class="form-control"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa el RUT del cliente.</div>
                     <small v-if="fieldErrors.rut" class="error">{{ fieldErrors.rut[0] }}</small>
 
                     <label for="cliente-nombre">Nombre</label>
-                    <input id="cliente-nombre" v-model.trim="forms.clientes.nombre" required>
+                    <input
+                        id="cliente-nombre"
+                        v-model.trim="forms.clientes.nombre"
+                        class="form-control"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa el nombre del cliente.</div>
                     <small v-if="fieldErrors.nombre" class="error">{{ fieldErrors.nombre[0] }}</small>
 
                     <label for="cliente-telefono">Teléfono</label>
-                    <input id="cliente-telefono" v-model.trim="forms.clientes.telefono" type="tel" required>
+                    <input
+                        id="cliente-telefono"
+                        v-model.trim="forms.clientes.telefono"
+                        class="form-control"
+                        type="tel"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa el teléfono del cliente.</div>
                     <small v-if="fieldErrors.telefono" class="error">{{ fieldErrors.telefono[0] }}</small>
 
                     <label for="cliente-correo">Correo</label>
-                    <input id="cliente-correo" v-model.trim="forms.clientes.correo" type="email" required>
+                    <input
+                        id="cliente-correo"
+                        v-model.trim="forms.clientes.correo"
+                        class="form-control"
+                        type="email"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa un correo válido.</div>
                     <small v-if="fieldErrors.correo" class="error">{{ fieldErrors.correo[0] }}</small>
 
                     <label for="cliente-estado">Estado</label>
-                    <select id="cliente-estado" v-model="forms.clientes.estado">
+                    <select id="cliente-estado" v-model="forms.clientes.estado" class="form-select" required>
                         <option value="activo">Activo</option>
                         <option value="inactivo">Inactivo</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona un estado.</div>
 
-                    <button type="submit">{{ editing.clientes ? 'Guardar' : 'Crear cliente' }}</button>
-                    <button v-if="editing.clientes" type="button" @click="resetForm('clientes')">Cancelar</button>
+                    <button class="btn btn-primary" type="submit">
+                        {{ editing.clientes ? 'Guardar' : 'Crear cliente' }}
+                    </button>
+                    <button
+                        v-if="editing.clientes"
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        @click="resetForm('clientes')"
+                    >
+                        Cancelar
+                    </button>
                 </form>
 
                 <h2>Clientes</h2>
@@ -209,32 +254,67 @@ onMounted(loadData);
 
             <section v-else>
                 <h2>{{ editing.vehiculos ? 'Editar vehículo' : 'Nuevo vehículo' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('vehiculos')">
+                <form
+                    class="catalog-form needs-validation"
+                    novalidate
+                    v-bootstrap-validation
+                    @submit.prevent="save('vehiculos')"
+                >
                     <label for="vehiculo-cliente">Cliente</label>
-                    <select id="vehiculo-cliente" v-model.number="forms.vehiculos.cliente_id" required>
+                    <select
+                        id="vehiculo-cliente"
+                        v-model.number="forms.vehiculos.cliente_id"
+                        class="form-select"
+                        required
+                    >
                         <option value="" disabled>Selecciona un cliente</option>
                         <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">
                             {{ cliente.nombre }} — {{ cliente.rut }}{{ cliente.estado === 'inactivo' ? ' (inactivo)' : '' }}
                         </option>
                     </select>
+                    <div class="invalid-feedback">Selecciona un cliente.</div>
                     <small v-if="fieldErrors.cliente_id" class="error">{{ fieldErrors.cliente_id[0] }}</small>
 
                     <label for="vehiculo-patente">Patente</label>
-                    <input id="vehiculo-patente" v-model.trim="forms.vehiculos.patente" required>
+                    <input
+                        id="vehiculo-patente"
+                        v-model.trim="forms.vehiculos.patente"
+                        class="form-control"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa la patente del vehículo.</div>
                     <small v-if="fieldErrors.patente" class="error">{{ fieldErrors.patente[0] }}</small>
 
                     <label for="vehiculo-tipo">Tipo de vehículo</label>
-                    <input id="vehiculo-tipo" v-model.trim="forms.vehiculos.tipo_vehiculo" required>
+                    <input
+                        id="vehiculo-tipo"
+                        v-model.trim="forms.vehiculos.tipo_vehiculo"
+                        class="form-control"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa el tipo de vehículo.</div>
                     <small v-if="fieldErrors.tipo_vehiculo" class="error">{{ fieldErrors.tipo_vehiculo[0] }}</small>
 
                     <label for="vehiculo-estado">Estado</label>
-                    <select id="vehiculo-estado" v-model="forms.vehiculos.estado">
+                    <select id="vehiculo-estado" v-model="forms.vehiculos.estado" class="form-select" required>
                         <option value="activo">Activo</option>
                         <option value="inactivo">Inactivo</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona un estado.</div>
 
-                    <button type="submit">{{ editing.vehiculos ? 'Guardar' : 'Crear vehículo' }}</button>
-                    <button v-if="editing.vehiculos" type="button" @click="resetForm('vehiculos')">Cancelar</button>
+                    <button class="btn btn-primary" type="submit">
+                        {{ editing.vehiculos ? 'Guardar' : 'Crear vehículo' }}
+                    </button>
+                    <button
+                        v-if="editing.vehiculos"
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        @click="resetForm('vehiculos')"
+                    >
+                        Cancelar
+                    </button>
                 </form>
 
                 <h2>Vehículos</h2>

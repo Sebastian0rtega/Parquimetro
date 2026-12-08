@@ -79,9 +79,10 @@ onMounted(loadDashboard);
         <h1>Dashboard diario</h1>
         <p>Consulta la ocupación y la recaudación registrada por fecha y sector.</p>
 
-        <form class="dashboard-filters" @submit.prevent="loadDashboard">
+        <form class="dashboard-filters" v-bootstrap-validation @submit.prevent="loadDashboard">
             <label for="dashboard-date">Fecha</label>
             <input id="dashboard-date" v-model="filters.fecha" type="date" required>
+            <div class="invalid-feedback">Selecciona una fecha válida.</div>
 
             <label for="dashboard-sector">Sector</label>
             <select id="dashboard-sector" v-model="filters.sector_id">

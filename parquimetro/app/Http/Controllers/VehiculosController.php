@@ -3,63 +3,61 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vehiculos;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class VehiculosController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function data(): JsonResponse
     {
-        //
+        return response()->json(
+            Vehiculos::query()
+                ->with('cliente:id,rut,nombre')
+                ->orderBy('patente')
+                ->get(['id', 'cliente_id', 'patente', 'tipo_vehiculo', 'estado'])
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        //
+        $vehiculo = Vehiculos::create($this->validateVehicle($request));
+
+        return response()->json($vehiculo->load('cliente:id,rut,nombre'), 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, Vehiculos $vehiculos): JsonResponse
     {
-        //
+        $vehiculos->update($this->validateVehicle($request, $vehiculos));
+
+        return response()->json($vehiculos->refresh()->load('cliente:id,rut,nombre'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Vehiculos $vehiculos)
+    public function updateStatus(Request $request, Vehiculos $vehiculos): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ]);
+        $vehiculos->update($validated);
+
+        return response()->json($vehiculos->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Vehiculos $vehiculos)
+    private function validateVehicle(Request $request, ?Vehiculos $vehiculo = null): array
     {
-        //
-    }
+        $plateRule = Rule::unique('vehiculos', 'patente');
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Vehiculos $vehiculos)
-    {
-        //
-    }
+        if ($vehiculo !== null) {
+            $plateRule->ignore($vehiculo->getKey());
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Vehiculos $vehiculos)
-    {
-        //
+        return $request->validate([
+            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
+            'patente' => ['required', 'string', 'max:255', $plateRule],
+            'tipo_vehiculo' => ['required', 'string', 'max:255'],
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ], [
+            'patente.unique' => 'Ya existe un vehículo con esta patente.',
+        ]);
     }
 }

@@ -3,63 +3,66 @@
 namespace App\Http\Controllers;
 
 use App\Models\Clientes;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ClientesController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function data(): JsonResponse
     {
-        //
+        return response()->json(
+            Clientes::query()
+                ->withCount('vehiculos')
+                ->orderBy('nombre')
+                ->get(['id', 'rut', 'nombre', 'telefono', 'correo', 'estado'])
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        //
+        $cliente = Clientes::create($this->validateClient($request));
+
+        return response()->json($cliente, 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, Clientes $clientes): JsonResponse
     {
-        //
+        $clientes->update($this->validateClient($request, $clientes));
+
+        return response()->json($clientes->refresh());
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Clientes $clientes)
+    public function updateStatus(Request $request, Clientes $clientes): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ]);
+        $clientes->update($validated);
+
+        return response()->json($clientes->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Clientes $clientes)
+    private function validateClient(Request $request, ?Clientes $cliente = null): array
     {
-        //
-    }
+        $rutRule = Rule::unique('clientes', 'rut');
+        $emailRule = Rule::unique('clientes', 'correo');
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Clientes $clientes)
-    {
-        //
-    }
+        if ($cliente !== null) {
+            $rutRule->ignore($cliente->getKey());
+            $emailRule->ignore($cliente->getKey());
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Clientes $clientes)
-    {
-        //
+        return $request->validate([
+            'rut' => ['required', 'string', 'max:255', $rutRule],
+            'nombre' => ['required', 'string', 'max:255'],
+            'telefono' => ['required', 'string', 'max:255'],
+            'correo' => ['required', 'email', 'max:255', $emailRule],
+            'estado' => ['required', Rule::in(['activo', 'inactivo'])],
+        ], [
+            'rut.unique' => 'Ya existe un cliente con este RUT.',
+            'correo.email' => 'Ingresa un correo válido.',
+            'correo.unique' => 'Ya existe un cliente con este correo.',
+        ]);
     }
 }

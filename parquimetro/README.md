@@ -23,6 +23,7 @@ if (-not (Test-Path database\database.sqlite)) {
 }
 php artisan key:generate
 php artisan migrate
+php artisan app:create-user
 npm install
 ```
 
@@ -52,7 +53,8 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 - El historial permite filtrar movimientos por fecha, patente, sector, ubicación y operador, y exportarlos a CSV.
 - Los informes de recaudación agrupan pagos por operador, sector o ubicación y permiten exportarlos a CSV.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
+- El acceso a las pantallas y endpoints de la aplicación requiere iniciar sesión. No hay registro público; crea cada cuenta desde la consola con `php artisan app:create-user`.
+- El login usa sesiones de Laravel y limita los intentos fallidos. Usa HTTPS y configura correctamente cookies y sesiones antes de desplegar la aplicación.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
 
 Consulta [la guía de arquitectura](docs/arquitectura.md) para ver la estructura, las relaciones y una propuesta de flujo funcional.

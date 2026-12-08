@@ -5,9 +5,8 @@ namespace Tests\Feature;
 use App\Models\Clientes;
 use App\Models\Vehiculos;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class ClientesVehiculosTest extends TestCase
+class ClientesVehiculosTest extends AuthenticatedTestCase
 {
     use RefreshDatabase;
 

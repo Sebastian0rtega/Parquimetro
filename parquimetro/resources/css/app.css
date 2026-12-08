@@ -4,6 +4,53 @@ body {
     font-family: Arial, sans-serif;
 }
 
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 12px 24px;
+    background: #f5f5f5;
+}
+
+.app-header form {
+    max-width: none;
+}
+
+.auth-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: min(100%, 360px);
+    padding: 28px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px #0001;
+}
+
+.auth-card h1 {
+    margin-top: 0;
+}
+
+.auth-card form {
+    max-width: none;
+}
+
+.remember-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.remember-option input {
+    margin: 0;
+}
+
 main {
     max-width: 900px;
     margin: 32px auto;

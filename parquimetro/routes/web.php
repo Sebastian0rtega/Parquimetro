@@ -3,6 +3,7 @@
 use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EstacionamientosController;
+use App\Http\Controllers\HistorialMovimientosController;
 use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\OperadoresController;
 use App\Http\Controllers\PagosController;
@@ -28,6 +29,8 @@ Route::view('/movimientos', 'welcome', ['title' => 'Registro de movimientos'])
 Route::view('/pagos', 'welcome', ['title' => 'Registro de pagos'])->name('pagos.index');
 Route::view('/dashboard', 'welcome', ['title' => 'Dashboard diario'])->name('dashboard.index');
 Route::get('/dashboard/datos', [DashboardController::class, 'data'])->name('dashboard.data');
+Route::view('/historial-movimientos', 'welcome', ['title' => 'Historial de movimientos'])
+    ->name('historial-movimientos.index');
 
 Route::get('/clientes/datos', [ClientesController::class, 'data'])->name('clientes.data');
 Route::post('/clientes', [ClientesController::class, 'store'])->name('clientes.store');
@@ -46,6 +49,10 @@ Route::get('/movimientos/opciones', [MovimientosController::class, 'options'])->
 Route::post('/movimientos', [MovimientosController::class, 'store'])->name('movimientos.store');
 Route::patch('/movimientos/{movimientos}/cerrar', [MovimientosController::class, 'close'])
     ->name('movimientos.close');
+Route::get('/historial-movimientos/datos', [HistorialMovimientosController::class, 'data'])
+    ->name('historial-movimientos.data');
+Route::get('/historial-movimientos/opciones', [HistorialMovimientosController::class, 'options'])
+    ->name('historial-movimientos.options');
 
 Route::get('/pagos/datos', [PagosController::class, 'data'])->name('pagos.data');
 Route::post('/pagos', [PagosController::class, 'store'])->name('pagos.store');

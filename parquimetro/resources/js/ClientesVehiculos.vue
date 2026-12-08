@@ -124,6 +124,7 @@ onMounted(loadData);
 <template>
     <main class="catalog-page">
         <nav class="catalog-links" aria-label="Secciones">
+            <a href="/dashboard">Dashboard</a>
             <a href="/operadores">Operadores</a>
             <a href="/maestros">Maestros</a>
             <a href="/clientes-vehiculos" aria-current="page">Clientes y vehículos</a>

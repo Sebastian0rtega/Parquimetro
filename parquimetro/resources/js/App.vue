@@ -111,6 +111,7 @@ onMounted(loadOperators);
 <template>
     <main>
         <nav class="catalog-links" aria-label="Secciones">
+            <a href="/dashboard">Dashboard</a>
             <a href="/operadores" aria-current="page">Operadores</a>
             <a href="/maestros">Maestros</a>
             <a href="/clientes-vehiculos">Clientes y vehículos</a>

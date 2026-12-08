@@ -48,8 +48,9 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 - La gestión de maestros permite mantener sectores, ubicaciones, parquímetros y espacios; los registros se inactivan en vez de borrarse.
 - El registro de movimientos ocupa un espacio al ingresar y lo libera al cerrar; calcula el monto con la tarifa por minuto guardada al iniciar.
 - Los pagos se registran después del cierre, por el monto completo calculado, con forma de pago en efectivo, débito o crédito.
+- El dashboard diario resume espacios ocupados/libres y recaudación por fecha y sector.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- Los informes y dashboard aún no están implementados.
+- Los informes de historial y recaudación aún no están implementados.
 - No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
 

@@ -1,5 +1,8 @@
 
 import { createApp } from 'vue';
 import App from './App.vue';
+import Maestros from './Maestros.vue';
 
-createApp(App).mount('#app');
+const page = window.location.pathname.startsWith('/maestros') ? Maestros : App;
+
+createApp(page).mount('#app');

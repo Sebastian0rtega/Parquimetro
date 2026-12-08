@@ -3,63 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sectores;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SectoresController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function data(): JsonResponse
     {
-        //
+        return response()->json(
+            Sectores::query()
+                ->withCount('ubicaciones')
+                ->orderBy('nombre')
+                ->get(['id', 'nombre', 'tarifa_adicional', 'signo', 'disponibilidad'])
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        //
+        $sector = Sectores::create($this->validateSector($request));
+
+        return response()->json($sector, 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, Sectores $sectores): JsonResponse
     {
-        //
+        $sectores->update($this->validateSector($request));
+
+        return response()->json($sectores->refresh());
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Sectores $sectores)
+    public function updateAvailability(Request $request, Sectores $sectores): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'disponibilidad' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
+        $sectores->update($validated);
+
+        return response()->json($sectores->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Sectores $sectores)
+    private function validateSector(Request $request): array
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Sectores $sectores)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Sectores $sectores)
-    {
-        //
+        return $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'tarifa_adicional' => ['required', 'integer', 'min:0'],
+            'signo' => ['required', Rule::in(['+', '-'])],
+            'disponibilidad' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
     }
 }

@@ -3,63 +3,64 @@
 namespace App\Http\Controllers;
 
 use App\Models\Estacionamientos;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EstacionamientosController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function data(): JsonResponse
     {
-        //
+        return response()->json(
+            Estacionamientos::query()
+                ->with('ubicacion.sector:id,nombre')
+                ->orderBy('codigo_espacio')
+                ->get(['id', 'ubicacion_id', 'codigo_espacio', 'estado'])
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        //
+        $espacio = Estacionamientos::create($this->validateSpace($request));
+
+        return response()->json($espacio->load('ubicacion.sector:id,nombre'), 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, Estacionamientos $estacionamientos): JsonResponse
     {
-        //
+        $estacionamientos->update($this->validateSpace($request, $estacionamientos));
+
+        return response()->json($estacionamientos->refresh()->load('ubicacion.sector:id,nombre'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Estacionamientos $estacionamientos)
+    public function updateStatus(Request $request, Estacionamientos $estacionamientos): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'estado' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
+        $estacionamientos->update($validated);
+
+        return response()->json($estacionamientos->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Estacionamientos $estacionamientos)
+    private function validateSpace(Request $request, ?Estacionamientos $espacio = null): array
     {
-        //
-    }
+        $codeRule = Rule::unique('estacionamientos', 'codigo_espacio')
+            ->where('ubicacion_id', $request->input('ubicacion_id'));
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Estacionamientos $estacionamientos)
-    {
-        //
-    }
+        if ($espacio !== null) {
+            $codeRule->ignore($espacio->getKey());
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Estacionamientos $estacionamientos)
-    {
-        //
+        return $request->validate([
+            'ubicacion_id' => ['required', 'integer', 'exists:ubicaciones,id'],
+            'codigo_espacio' => [
+                'required',
+                'string',
+                'max:255',
+                $codeRule,
+            ],
+            'estado' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
     }
 }

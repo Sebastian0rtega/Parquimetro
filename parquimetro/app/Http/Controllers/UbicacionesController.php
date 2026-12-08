@@ -3,63 +3,66 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ubicaciones;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UbicacionesController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function data(): JsonResponse
     {
-        //
+        return response()->json(
+            Ubicaciones::query()
+                ->with('sector:id,nombre')
+                ->withCount(['parquimetros', 'estacionamientos'])
+                ->orderBy('nombre')
+                ->get(['id', 'sector_id', 'nombre', 'tarifa', 'disponibilidad'])
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        //
+        $ubicacion = Ubicaciones::create($this->validateLocation($request));
+
+        return response()->json($ubicacion->load('sector:id,nombre'), 201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request, Ubicaciones $ubicaciones): JsonResponse
     {
-        //
+        $ubicaciones->update($this->validateLocation($request, $ubicaciones));
+
+        return response()->json($ubicaciones->refresh()->load('sector:id,nombre'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Ubicaciones $ubicaciones)
+    public function updateAvailability(Request $request, Ubicaciones $ubicaciones): JsonResponse
     {
-        //
+        $validated = $request->validate([
+            'disponibilidad' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
+        $ubicaciones->update($validated);
+
+        return response()->json($ubicaciones->refresh());
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Ubicaciones $ubicaciones)
+    private function validateLocation(Request $request, ?Ubicaciones $ubicacion = null): array
     {
-        //
-    }
+        $nameRule = Rule::unique('ubicaciones', 'nombre')
+            ->where('sector_id', $request->input('sector_id'));
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Ubicaciones $ubicaciones)
-    {
-        //
-    }
+        if ($ubicacion !== null) {
+            $nameRule->ignore($ubicacion->getKey());
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Ubicaciones $ubicaciones)
-    {
-        //
+        return $request->validate([
+            'sector_id' => ['required', 'integer', 'exists:sectores,id'],
+            'nombre' => [
+                'required',
+                'string',
+                'max:255',
+                $nameRule,
+            ],
+            'tarifa' => ['required', 'integer', 'min:0'],
+            'disponibilidad' => ['required', Rule::in(['disponible', 'no disponible'])],
+        ]);
     }
 }

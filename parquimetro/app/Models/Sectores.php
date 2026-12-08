@@ -10,6 +10,7 @@ class Sectores extends Model
     protected $table = 'sectores';
 
     protected $fillable = [
+        'nombre',
         'tarifa_adicional',
         'signo',
         'disponibilidad',

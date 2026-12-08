@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClientesController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EstacionamientosController;
 use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\OperadoresController;
@@ -25,6 +26,8 @@ Route::view('/clientes-vehiculos', 'welcome', ['title' => 'Gestión de clientes 
 Route::view('/movimientos', 'welcome', ['title' => 'Registro de movimientos'])
     ->name('movimientos.index');
 Route::view('/pagos', 'welcome', ['title' => 'Registro de pagos'])->name('pagos.index');
+Route::view('/dashboard', 'welcome', ['title' => 'Dashboard diario'])->name('dashboard.index');
+Route::get('/dashboard/datos', [DashboardController::class, 'data'])->name('dashboard.data');
 
 Route::get('/clientes/datos', [ClientesController::class, 'data'])->name('clientes.data');
 Route::post('/clientes', [ClientesController::class, 'store'])->name('clientes.store');

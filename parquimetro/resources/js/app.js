@@ -2,6 +2,7 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import ClientesVehiculos from './ClientesVehiculos.vue';
+import Dashboard from './Dashboard.vue';
 import Maestros from './Maestros.vue';
 import Movimientos from './Movimientos.vue';
 import Pagos from './Pagos.vue';
@@ -9,6 +10,8 @@ import Pagos from './Pagos.vue';
 const path = window.location.pathname;
 const page = path.startsWith('/maestros')
     ? Maestros
+    : path.startsWith('/dashboard')
+        ? Dashboard
     : path.startsWith('/clientes-vehiculos')
         ? ClientesVehiculos
         : path.startsWith('/movimientos')

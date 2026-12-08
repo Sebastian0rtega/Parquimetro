@@ -30,6 +30,17 @@ class PagosTest extends AuthenticatedTestCase
             ->assertViewIs('welcome');
     }
 
+    public function test_payment_list_includes_open_movements(): void
+    {
+        $movement = $this->createMovement(closed: false);
+
+        $this->getJson('/pagos/datos')
+            ->assertOk()
+            ->assertJsonPath('0.id', $movement->id)
+            ->assertJsonPath('0.fecha_hora_salida', null)
+            ->assertJsonPath('0.monto_calculado', null);
+    }
+
     public function test_full_payment_uses_the_closed_movement_amount(): void
     {
         $movement = $this->createMovement();
@@ -52,17 +63,100 @@ class PagosTest extends AuthenticatedTestCase
         ]);
     }
 
-    public function test_open_movements_cannot_be_paid(): void
+    public function test_payment_closes_open_movement_calculates_total_and_releases_space(): void
     {
         $movement = $this->createMovement(closed: false);
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:07:59'));
 
         $this->postJson('/pagos', [
             'movimiento_id' => $movement->id,
             'forma_pago' => 'efectivo',
-        ])->assertUnprocessable()
-            ->assertJsonValidationErrors(['movimiento_id']);
+        ])->assertCreated()
+            ->assertJsonPath('total', 210)
+            ->assertJsonPath('estado', 'pagado')
+            ->assertJsonPath('movimiento.minutos_totales', 7)
+            ->assertJsonPath('movimiento.monto_calculado', 210);
 
+        $this->assertDatabaseHas('movimientos', [
+            'id' => $movement->id,
+            'fecha_hora_salida' => '2026-12-08 10:07:59',
+            'minutos_totales' => 7,
+            'monto_calculado' => 210,
+        ]);
+        $this->assertDatabaseHas('estacionamientos', [
+            'id' => $movement->estacionamiento_id,
+            'ocupado' => false,
+        ]);
+        $this->assertDatabaseHas('pagos', [
+            'movimiento_id' => $movement->id,
+            'total' => 210,
+            'estado' => 'pagado',
+        ]);
+    }
+
+    public function test_invalid_payment_does_not_close_open_movement(): void
+    {
+        $movement = $this->createMovement(closed: false);
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:07:59'));
+
+        $this->postJson('/pagos', [
+            'movimiento_id' => $movement->id,
+            'forma_pago' => 'bitcoin',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['forma_pago']);
+
+        $this->assertDatabaseHas('movimientos', [
+            'id' => $movement->id,
+            'fecha_hora_salida' => null,
+            'monto_calculado' => null,
+        ]);
+        $this->assertDatabaseHas('estacionamientos', [
+            'id' => $movement->estacionamiento_id,
+            'ocupado' => true,
+        ]);
         $this->assertDatabaseCount('pagos', 0);
+    }
+
+    public function test_payment_does_not_round_partial_minutes_up(): void
+    {
+        $movement = $this->createMovement(closed: false);
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:00:59'));
+
+        $this->postJson('/pagos', [
+            'movimiento_id' => $movement->id,
+            'forma_pago' => 'debito',
+        ])->assertCreated()
+            ->assertJsonPath('total', 0)
+            ->assertJsonPath('movimiento.minutos_totales', 0);
+    }
+
+    public function test_payment_closure_uses_rate_saved_at_entry(): void
+    {
+        $movement = $this->createMovement(closed: false);
+        $movement->estacionamiento->ubicacion->update(['tarifa' => 100]);
+        $movement->estacionamiento->ubicacion->sector->update(['tarifa_adicional' => 10]);
+        Carbon::setTestNow(Carbon::parse('2026-12-08 10:01:00'));
+
+        $this->postJson('/pagos', [
+            'movimiento_id' => $movement->id,
+            'forma_pago' => 'credito',
+        ])->assertCreated()
+            ->assertJsonPath('movimiento.tarifa_aplicada', 30)
+            ->assertJsonPath('total', 30);
+    }
+
+    public function test_payment_closure_supports_midnight(): void
+    {
+        $movement = $this->createMovement(closed: false);
+        $movement->update(['fecha_hora_ingreso' => '2026-12-08 23:59:30']);
+        Carbon::setTestNow(Carbon::parse('2026-12-09 00:01:10'));
+
+        $this->postJson('/pagos', [
+            'movimiento_id' => $movement->id,
+            'forma_pago' => 'debito',
+        ])->assertCreated()
+            ->assertJsonPath('movimiento.minutos_totales', 1)
+            ->assertJsonPath('total', 30);
     }
 
     public function test_a_movement_cannot_receive_a_second_payment(): void

@@ -109,19 +109,6 @@ async function startMovement() {
     }
 }
 
-async function closeMovement(movement) {
-    message.value = '';
-
-    try {
-        await request(`/movimientos/${movement.id}/cerrar`, 'PATCH', {});
-        message.value = 'Movimiento cerrado y espacio liberado.';
-        messageIsError.value = false;
-        await loadData();
-    } catch (error) {
-        showError(error);
-    }
-}
-
 function formatDateTime(value) {
     if (!value) {
         return '—';
@@ -162,7 +149,7 @@ onMounted(loadData);
         </nav>
 
         <h1>Registro de movimientos</h1>
-        <p>Inicia la estadía de un vehículo y ciérrala al salir.</p>
+        <p>Inicia la estadía de un vehículo. El movimiento se cierra al registrar su pago.</p>
         <p>El cobro usa la tarifa por minuto guardada al ingreso y cuenta minutos completos, sin redondear hacia arriba.</p>
 
         <p v-if="message" :class="messageIsError ? 'error' : 'success'" role="status">
@@ -248,7 +235,7 @@ onMounted(loadData);
                         <th>Tarifa/min</th>
                         <th>Minutos</th>
                         <th>Monto</th>
-                        <th>Acciones</th>
+                        <th>Estado</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -262,16 +249,7 @@ onMounted(loadData);
                         <td>{{ formatMoney(movement.tarifa_aplicada) }}</td>
                         <td>{{ movement.minutos_totales ?? 'En curso' }}</td>
                         <td>{{ formatMoney(movement.monto_calculado) }}</td>
-                        <td>
-                            <button
-                                v-if="!movement.fecha_hora_salida"
-                                type="button"
-                                @click="closeMovement(movement)"
-                            >
-                                Registrar salida
-                            </button>
-                            <span v-else>Cerrado</span>
-                        </td>
+                        <td>{{ movement.fecha_hora_salida ? 'Cerrado' : 'En curso' }}</td>
                     </tr>
                 </tbody>
             </table>

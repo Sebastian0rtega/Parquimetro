@@ -65,8 +65,6 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/movimientos/datos', [MovimientosController::class, 'data'])->name('movimientos.data');
     Route::get('/movimientos/opciones', [MovimientosController::class, 'options'])->name('movimientos.options');
     Route::post('/movimientos', [MovimientosController::class, 'store'])->name('movimientos.store');
-    Route::patch('/movimientos/{movimientos}/cerrar', [MovimientosController::class, 'close'])
-        ->name('movimientos.close');
     Route::get('/historial-movimientos/datos', [HistorialMovimientosController::class, 'data'])
         ->name('historial-movimientos.data');
     Route::get('/historial-movimientos/opciones', [HistorialMovimientosController::class, 'options'])

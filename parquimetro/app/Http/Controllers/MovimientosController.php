@@ -9,7 +9,6 @@ use App\Models\Parquimetros;
 use App\Models\Vehiculos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -182,57 +181,5 @@ class MovimientosController extends Controller
         });
 
         return response()->json($movimiento, 201);
-    }
-
-    public function close(Movimientos $movimientos): JsonResponse
-    {
-        $cerrado = DB::transaction(function () use ($movimientos): Movimientos {
-            $movimiento = Movimientos::query()
-                ->with('estacionamiento')
-                ->lockForUpdate()
-                ->findOrFail($movimientos->getKey());
-
-            if ($movimiento->fecha_hora_salida !== null) {
-                throw ValidationException::withMessages([
-                    'movimiento' => 'Este movimiento ya está cerrado.',
-                ]);
-            }
-
-            if ($movimiento->tarifa_aplicada === null || $movimiento->tarifa_aplicada < 0) {
-                throw ValidationException::withMessages([
-                    'movimiento' => 'El movimiento no tiene una tarifa válida guardada.',
-                ]);
-            }
-
-            $ingreso = Carbon::parse($movimiento->fecha_hora_ingreso);
-            $salida = now();
-            $segundosTranscurridos = $salida->getTimestamp() - $ingreso->getTimestamp();
-
-            if ($segundosTranscurridos < 0) {
-                throw ValidationException::withMessages([
-                    'movimiento' => 'La hora de salida no puede ser anterior a la hora de ingreso.',
-                ]);
-            }
-
-            $minutosCompletos = intdiv($segundosTranscurridos, 60);
-            $monto = $minutosCompletos * $movimiento->tarifa_aplicada;
-
-            $movimiento->update([
-                'fecha_hora_salida' => $salida,
-                'minutos_totales' => $minutosCompletos,
-                'monto_calculado' => $monto,
-            ]);
-
-            $movimiento->estacionamiento?->update(['ocupado' => false]);
-
-            return $movimiento->refresh()->load([
-                'estacionamiento.ubicacion.sector',
-                'vehiculo.cliente:id,rut,nombre',
-                'parquimetro:id,ubicacion_id,codigo,descripcion',
-                'operador:id,Rut,nombre',
-            ]);
-        });
-
-        return response()->json($cerrado);
     }
 }

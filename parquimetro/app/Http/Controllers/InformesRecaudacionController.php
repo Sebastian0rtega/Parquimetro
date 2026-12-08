@@ -12,7 +12,13 @@ class InformesRecaudacionController extends Controller
     public function options(): JsonResponse
     {
         return response()->json([
+            'operadores' => DB::table('operadores')
+                ->orderBy('nombre')
+                ->get(['id', 'nombre']),
             'sectores' => DB::table('sectores')
+                ->orderBy('nombre')
+                ->get(['id', 'nombre']),
+            'ubicaciones' => DB::table('ubicaciones')
                 ->orderBy('nombre')
                 ->get(['id', 'nombre']),
         ]);
@@ -23,7 +29,9 @@ class InformesRecaudacionController extends Controller
         $validated = $request->validate([
             'desde' => ['nullable', 'required_with:hasta', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'required_with:desde', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'operador_id' => ['nullable', 'integer', 'exists:operadores,id'],
             'sector_id' => ['nullable', 'integer', 'exists:sectores,id'],
+            'ubicacion_id' => ['nullable', 'integer', 'exists:ubicaciones,id'],
             'agrupacion' => ['nullable', Rule::in(['operador', 'sector', 'ubicacion'])],
         ]);
 
@@ -52,6 +60,14 @@ class InformesRecaudacionController extends Controller
 
         if (! empty($validated['sector_id'])) {
             $query->where('sectores.id', $validated['sector_id']);
+        }
+
+        if (! empty($validated['operador_id'])) {
+            $query->where('operadores.id', $validated['operador_id']);
+        }
+
+        if (! empty($validated['ubicacion_id'])) {
+            $query->where('ubicaciones.id', $validated['ubicacion_id']);
         }
 
         $rows = $query

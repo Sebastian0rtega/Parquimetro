@@ -110,6 +110,11 @@ onMounted(loadOperators);
 
 <template>
     <main>
+        <nav class="catalog-links" aria-label="Secciones">
+            <a href="/operadores" aria-current="page">Operadores</a>
+            <a href="/maestros">Maestros</a>
+        </nav>
+
         <h1>Gestión de operadores</h1>
         <p>Registra operadores y cambia su estado.</p>
 

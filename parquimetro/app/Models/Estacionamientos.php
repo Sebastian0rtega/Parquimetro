@@ -11,16 +11,14 @@ class Estacionamientos extends Model
     protected $table = 'estacionamientos';
 
     protected $fillable = [
-        'vehiculo_id',
+        'ubicacion_id',
         'codigo_espacio',
-        'cantidad_disponible',
-        'cantidad_ocupada',
         'estado',
     ];
 
-    public function vehiculo(): BelongsTo
+    public function ubicacion(): BelongsTo
     {
-        return $this->belongsTo(Vehiculos::class, 'vehiculo_id');
+        return $this->belongsTo(Ubicaciones::class, 'ubicacion_id');
     }
 
     public function movimientos(): HasMany

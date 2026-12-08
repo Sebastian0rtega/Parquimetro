@@ -21,8 +21,8 @@ class Vehiculos extends Model
         return $this->belongsTo(Clientes::class, 'cliente_id');
     }
 
-    public function estacionamientos(): HasMany
+    public function movimientos(): HasMany
     {
-        return $this->hasMany(Estacionamientos::class, 'vehiculo_id');
+        return $this->hasMany(Movimientos::class, 'vehiculo_id');
     }
 }

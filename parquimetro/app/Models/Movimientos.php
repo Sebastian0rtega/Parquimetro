@@ -12,6 +12,7 @@ class Movimientos extends Model
 
     protected $fillable = [
         'estacionamiento_id',
+        'vehiculo_id',
         'parquimetro_id',
         'operador_id',
         'fecha',
@@ -24,6 +25,11 @@ class Movimientos extends Model
     public function estacionamiento(): BelongsTo
     {
         return $this->belongsTo(Estacionamientos::class, 'estacionamiento_id');
+    }
+
+    public function vehiculo(): BelongsTo
+    {
+        return $this->belongsTo(Vehiculos::class, 'vehiculo_id');
     }
 
     public function parquimetro(): BelongsTo

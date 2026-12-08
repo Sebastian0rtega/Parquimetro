@@ -11,7 +11,7 @@ Este documento distingue entre lo que ya está implementado en el repositorio y 
 ```text
 parquimetro/
 ├── app/
-│   ├── Http/Controllers/  # Controladores de recurso; por ahora, vacíos
+│   ├── Http/Controllers/  # Controladores de operadores y catálogos
 │   ├── Models/            # Modelos Eloquent y relaciones
 │   └── Providers/
 ├── bootstrap/             # Inicio y configuración del framework
@@ -39,14 +39,16 @@ Las responsabilidades siguen la estructura MVC de Laravel:
 3. Los modelos Eloquent consultan o actualizan las tablas y expresan sus relaciones.
 4. Las vistas Blade y/o los componentes Vue presentan la información.
 
-La gestión de operadores es el primer flujo conectado: usa rutas web, un controlador, validación de servidor y una interfaz Vue. Los controladores de las demás entidades siguen vacíos; sus flujos todavía no están conectados.
+La gestión de operadores y los catálogos de estacionamientos están conectados mediante rutas web, controladores, validación de servidor y una interfaz Vue. Los flujos de clientes, vehículos, movimientos, pagos e informes todavía no están conectados.
 
 La gestión todavía no requiere autenticación ni autorización. Está pensada para desarrollo local y no debe exponerse públicamente hasta implementar controles de acceso.
 
 ## Entidades y relaciones actuales
 
 ```text
-Cliente 1 ── N Vehículo 1 ── N Estacionamiento 1 ── N Movimiento 1 ── N Pago
+Cliente 1 ── N Vehículo
+Vehículo 1 ── N Movimiento
+Ubicación 1 ── N Espacio de estacionamiento 1 ── N Movimiento 1 ── N Pago
 
 Sector 1 ── N Ubicación 1 ── N Parquímetro 1 ── N Movimiento
 
@@ -56,13 +58,11 @@ Operador 1 ── N Movimiento
 Las relaciones corresponden a las claves foráneas actuales:
 
 - `vehiculos.cliente_id` relaciona vehículos y clientes.
-- `estacionamientos.vehiculo_id` relaciona estacionamientos y vehículos.
 - `ubicaciones.sector_id` relaciona ubicaciones y sectores.
 - `parquimetros.ubicacion_id` relaciona parquímetros y ubicaciones.
-- `movimientos.estacionamiento_id`, `parquimetro_id` y `operador_id` identifican el espacio, el parquímetro y el operador de cada movimiento.
+- `estacionamientos.ubicacion_id` relaciona cada espacio individual con su ubicación.
+- `movimientos.estacionamiento_id`, `vehiculo_id`, `parquimetro_id` y `operador_id` identifican el espacio, vehículo, parquímetro y operador de cada movimiento.
 - `pagos.movimiento_id` relaciona pagos y movimientos.
-
-Los nombres y campos describen el esquema actual. En particular, la tabla `estacionamientos` incluye `codigo_espacio`, cantidades y estado, y cada registro referencia un vehículo; conviene confirmar que este modelo representa correctamente el concepto de negocio antes de añadir más reglas.
 
 Las claves foráneas están configuradas con eliminación en cascada. Por eso, borrar un registro padre puede borrar también datos dependientes y, siguiendo la cadena, movimientos y pagos. Antes de habilitar eliminaciones desde la aplicación, hay que decidir si el historial debe conservarse.
 
@@ -83,7 +83,6 @@ La tarifa podría partir de la tarifa de la ubicación y aplicar el ajuste del s
 
 - Confirmar si un movimiento puede tener varios pagos o exactamente uno. El modelo actual permite varios.
 - Definir si se debe conservar el historial cuando se elimina un cliente, vehículo u otro registro relacionado.
-- Confirmar el significado y las reglas de `cantidad_disponible`, `cantidad_ocupada` y `estado`.
 - Definir las reglas de tarifa y el tratamiento de una estadía todavía abierta (`hora_salida` es nullable).
 - Acordar qué roles pueden administrar catálogos, registrar movimientos, anular pagos y consultar reportes.
 - Diseñar las rutas y validar los datos de cada operación.

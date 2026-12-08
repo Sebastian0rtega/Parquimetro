@@ -26,4 +26,9 @@ class Ubicaciones extends Model
     {
         return $this->hasMany(Parquimetros::class, 'ubicacion_id');
     }
+
+    public function estacionamientos(): HasMany
+    {
+        return $this->hasMany(Estacionamientos::class, 'ubicacion_id');
+    }
 }

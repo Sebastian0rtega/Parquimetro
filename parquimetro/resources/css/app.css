@@ -55,3 +55,31 @@ td {
 .success {
     color: #176b36;
 }
+
+.catalog-links,
+.catalog-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.catalog-links a {
+    color: #176b36;
+}
+
+.catalog-tabs button[aria-pressed="true"] {
+    font-weight: bold;
+    outline: 2px solid #176b36;
+}
+
+.catalog-form {
+    max-width: 720px;
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 600px) {
+    .catalog-page {
+        overflow-x: auto;
+    }
+}

@@ -2,7 +2,7 @@
 
 Aplicación para administrar clientes, vehículos, espacios de estacionamiento, parquímetros, operadores, movimientos de estacionamiento y pagos.
 
-El proyecto está en etapa inicial: el primer flujo funcional es la gestión de operadores. El resto de los controladores y procesos de negocio todavía está en desarrollo.
+El proyecto está en etapa inicial: ya permite gestionar operadores y los catálogos de sectores, ubicaciones, parquímetros y espacios de estacionamiento. Los movimientos, pagos e informes todavía están en desarrollo.
 
 ## Tecnologías
 
@@ -44,8 +44,8 @@ La aplicación queda disponible en `http://localhost:8000`. La base SQLite está
 
 - Las migraciones y claves foráneas definen las entidades del dominio.
 - La gestión de operadores permite listar, crear, editar e inactivar/reactivar operadores.
+- La gestión de maestros permite mantener sectores, ubicaciones, parquímetros y espacios; los registros se inactivan en vez de borrarse.
 - Los modelos contienen campos asignables y relaciones Eloquent.
-- Los controladores de las otras entidades siguen como esqueletos.
 - El resto de los flujos del sistema aún no está implementado.
 - No hay autenticación ni autorización; úsalo solo en desarrollo local, no lo expongas públicamente.
 - La vista Vue es una demostración inicial, no una interfaz de administración.
@@ -58,4 +58,4 @@ Consulta [la guía de arquitectura](docs/arquitectura.md) para ver la estructura
 php artisan test
 ```
 
-Hay pruebas para cargar la gestión de operadores, crear, editar e inactivar operadores, y rechazar RUT duplicados. A medida que se implementen más flujos, se debe agregar cobertura para disponibilidad, tarifas, movimientos y pagos.
+Hay pruebas para los CRUD iniciales de operadores y catálogos. A medida que se implementen más flujos, se debe agregar cobertura para disponibilidad, tarifas, movimientos y pagos.

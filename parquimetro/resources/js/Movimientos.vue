@@ -174,7 +174,12 @@ onMounted(loadData);
             <p v-if="loading">Cargando opciones...</p>
             <p v-else-if="!puedeIniciar">Para iniciar un movimiento deben existir vehículos, espacios disponibles, parquímetros y operadores activos.</p>
 
-            <form v-else class="catalog-form" @submit.prevent="startMovement">
+            <form
+                v-else
+                class="catalog-form"
+                v-bootstrap-validation
+                @submit.prevent="startMovement"
+            >
                 <label for="movimiento-vehiculo">Vehículo</label>
                 <select id="movimiento-vehiculo" v-model.number="form.vehiculo_id" required>
                     <option value="" disabled>Selecciona un vehículo</option>
@@ -182,6 +187,7 @@ onMounted(loadData);
                         {{ vehiculo.patente }} — {{ vehiculo.cliente?.nombre || 'Sin cliente' }}
                     </option>
                 </select>
+                <div class="invalid-feedback">Selecciona un vehículo.</div>
                 <small v-if="fieldErrors.vehiculo_id" class="error">{{ fieldErrors.vehiculo_id[0] }}</small>
 
                 <label for="movimiento-espacio">Espacio disponible</label>
@@ -196,6 +202,7 @@ onMounted(loadData);
                         {{ espacio.codigo_espacio }} — {{ locationLabel(espacio.ubicacion) }}
                     </option>
                 </select>
+                <div class="invalid-feedback">Selecciona un espacio disponible.</div>
                 <small v-if="fieldErrors.estacionamiento_id" class="error">{{ fieldErrors.estacionamiento_id[0] }}</small>
 
                 <label for="movimiento-parquimetro">Parquímetro</label>
@@ -205,6 +212,7 @@ onMounted(loadData);
                         {{ parquimetro.codigo }}
                     </option>
                 </select>
+                <div class="invalid-feedback">Selecciona un parquímetro disponible.</div>
                 <small v-if="espacioSeleccionado && parquimetrosDisponibles.length === 0" class="error">
                     No hay parquímetros disponibles en esta ubicación.
                 </small>
@@ -217,6 +225,7 @@ onMounted(loadData);
                         {{ operador.nombre }} — {{ operador.Rut }}
                     </option>
                 </select>
+                <div class="invalid-feedback">Selecciona un operador.</div>
                 <small v-if="fieldErrors.operador_id" class="error">{{ fieldErrors.operador_id[0] }}</small>
 
                 <button type="submit" :disabled="parquimetrosDisponibles.length === 0">Registrar ingreso</button>

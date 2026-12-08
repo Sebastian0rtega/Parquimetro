@@ -199,14 +199,28 @@ onMounted(async () => {
         <p class="history-breadcrumb">Informes / Movimientos del día</p>
         <h1>Historial de movimientos</h1>
 
-        <form class="history-filters" @submit.prevent="loadMovimientos">
+        <form class="history-filters" v-bootstrap-validation @submit.prevent="loadMovimientos">
             <div>
                 <label for="history-from">Desde</label>
-                <input id="history-from" v-model="filters.desde" type="date">
+                <input
+                    id="history-from"
+                    v-model="filters.desde"
+                    type="date"
+                    :required="Boolean(filters.hasta)"
+                    :max="filters.hasta || undefined"
+                >
+                <div class="invalid-feedback">Completa la fecha desde y no debe superar la fecha hasta.</div>
             </div>
             <div>
                 <label for="history-to">Hasta</label>
-                <input id="history-to" v-model="filters.hasta" type="date">
+                <input
+                    id="history-to"
+                    v-model="filters.hasta"
+                    type="date"
+                    :required="Boolean(filters.desde)"
+                    :min="filters.desde || undefined"
+                >
+                <div class="invalid-feedback">Completa la fecha hasta y no debe ser anterior a la fecha desde.</div>
             </div>
             <div>
                 <label for="history-plate">Patente</label>

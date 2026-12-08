@@ -187,26 +187,37 @@ onMounted(loadCatalogs);
         <template v-else>
             <section v-if="activeCatalog === 'sectores'">
                 <h2>{{ editing.sectores ? 'Editar sector' : 'Nuevo sector' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('sectores')">
+                <form class="catalog-form" v-bootstrap-validation @submit.prevent="save('sectores')">
                     <label for="sector-nombre">Nombre</label>
-                    <input id="sector-nombre" v-model.trim="forms.sectores.nombre" required>
+                    <input id="sector-nombre" v-model.trim="forms.sectores.nombre" maxlength="255" required>
+                    <div class="invalid-feedback">Ingresa el nombre del sector.</div>
                     <small v-if="fieldErrors.nombre" class="error">{{ fieldErrors.nombre[0] }}</small>
 
                     <label for="sector-ajuste">Ajuste de tarifa</label>
-                    <input id="sector-ajuste" v-model.number="forms.sectores.tarifa_adicional" type="number" min="0" required>
+                    <input
+                        id="sector-ajuste"
+                        v-model.number="forms.sectores.tarifa_adicional"
+                        type="number"
+                        min="0"
+                        step="1"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa un ajuste entero igual o mayor que cero.</div>
                     <small v-if="fieldErrors.tarifa_adicional" class="error">{{ fieldErrors.tarifa_adicional[0] }}</small>
 
                     <label for="sector-signo">Signo del ajuste</label>
-                    <select id="sector-signo" v-model="forms.sectores.signo">
+                    <select id="sector-signo" v-model="forms.sectores.signo" required>
                         <option value="+">Sumar</option>
                         <option value="-">Restar</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona el signo del ajuste.</div>
 
                     <label for="sector-disponibilidad">Disponibilidad</label>
-                    <select id="sector-disponibilidad" v-model="forms.sectores.disponibilidad">
+                    <select id="sector-disponibilidad" v-model="forms.sectores.disponibilidad" required>
                         <option value="disponible">Disponible</option>
                         <option value="no disponible">No disponible</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona una disponibilidad.</div>
 
                     <button type="submit">{{ editing.sectores ? 'Guardar' : 'Crear sector' }}</button>
                     <button v-if="editing.sectores" type="button" @click="resetForm('sectores')">Cancelar</button>
@@ -237,27 +248,38 @@ onMounted(loadCatalogs);
 
             <section v-else-if="activeCatalog === 'ubicaciones'">
                 <h2>{{ editing.ubicaciones ? 'Editar ubicación' : 'Nueva ubicación' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('ubicaciones')">
+                <form class="catalog-form" v-bootstrap-validation @submit.prevent="save('ubicaciones')">
                     <label for="ubicacion-sector">Sector</label>
                     <select id="ubicacion-sector" v-model.number="forms.ubicaciones.sector_id" required>
                         <option value="" disabled>Selecciona un sector</option>
                         <option v-for="sector in sectores" :key="sector.id" :value="sector.id">{{ sector.nombre || 'Sin nombre' }}</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona un sector.</div>
                     <small v-if="fieldErrors.sector_id" class="error">{{ fieldErrors.sector_id[0] }}</small>
 
                     <label for="ubicacion-nombre">Nombre</label>
-                    <input id="ubicacion-nombre" v-model.trim="forms.ubicaciones.nombre" required>
+                    <input id="ubicacion-nombre" v-model.trim="forms.ubicaciones.nombre" maxlength="255" required>
+                    <div class="invalid-feedback">Ingresa el nombre de la ubicación.</div>
                     <small v-if="fieldErrors.nombre" class="error">{{ fieldErrors.nombre[0] }}</small>
 
                     <label for="ubicacion-tarifa">Tarifa</label>
-                    <input id="ubicacion-tarifa" v-model.number="forms.ubicaciones.tarifa" type="number" min="0" required>
+                    <input
+                        id="ubicacion-tarifa"
+                        v-model.number="forms.ubicaciones.tarifa"
+                        type="number"
+                        min="0"
+                        step="1"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa una tarifa entera igual o mayor que cero.</div>
                     <small v-if="fieldErrors.tarifa" class="error">{{ fieldErrors.tarifa[0] }}</small>
 
                     <label for="ubicacion-disponibilidad">Disponibilidad</label>
-                    <select id="ubicacion-disponibilidad" v-model="forms.ubicaciones.disponibilidad">
+                    <select id="ubicacion-disponibilidad" v-model="forms.ubicaciones.disponibilidad" required>
                         <option value="disponible">Disponible</option>
                         <option value="no disponible">No disponible</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona una disponibilidad.</div>
 
                     <button type="submit">{{ editing.ubicaciones ? 'Guardar' : 'Crear ubicación' }}</button>
                     <button v-if="editing.ubicaciones" type="button" @click="resetForm('ubicaciones')">Cancelar</button>
@@ -290,27 +312,36 @@ onMounted(loadCatalogs);
 
             <section v-else-if="activeCatalog === 'parquimetros'">
                 <h2>{{ editing.parquimetros ? 'Editar parquímetro' : 'Nuevo parquímetro' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('parquimetros')">
+                <form class="catalog-form" v-bootstrap-validation @submit.prevent="save('parquimetros')">
                     <label for="parquimetro-ubicacion">Ubicación</label>
                     <select id="parquimetro-ubicacion" v-model.number="forms.parquimetros.ubicacion_id" required>
                         <option value="" disabled>Selecciona una ubicación</option>
                         <option v-for="ubicacion in ubicaciones" :key="ubicacion.id" :value="ubicacion.id">{{ locationLabel(ubicacion) }}</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona una ubicación.</div>
                     <small v-if="fieldErrors.ubicacion_id" class="error">{{ fieldErrors.ubicacion_id[0] }}</small>
 
                     <label for="parquimetro-codigo">Código</label>
-                    <input id="parquimetro-codigo" v-model.trim="forms.parquimetros.codigo" required>
+                    <input id="parquimetro-codigo" v-model.trim="forms.parquimetros.codigo" maxlength="255" required>
+                    <div class="invalid-feedback">Ingresa el código del parquímetro.</div>
                     <small v-if="fieldErrors.codigo" class="error">{{ fieldErrors.codigo[0] }}</small>
 
                     <label for="parquimetro-descripcion">Descripción</label>
-                    <input id="parquimetro-descripcion" v-model.trim="forms.parquimetros.descripcion" required>
+                    <input
+                        id="parquimetro-descripcion"
+                        v-model.trim="forms.parquimetros.descripcion"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa la descripción.</div>
                     <small v-if="fieldErrors.descripcion" class="error">{{ fieldErrors.descripcion[0] }}</small>
 
                     <label for="parquimetro-disponibilidad">Disponibilidad</label>
-                    <select id="parquimetro-disponibilidad" v-model="forms.parquimetros.disponibilidad">
+                    <select id="parquimetro-disponibilidad" v-model="forms.parquimetros.disponibilidad" required>
                         <option value="disponible">Disponible</option>
                         <option value="no disponible">No disponible</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona una disponibilidad.</div>
 
                     <button type="submit">{{ editing.parquimetros ? 'Guardar' : 'Crear parquímetro' }}</button>
                     <button v-if="editing.parquimetros" type="button" @click="resetForm('parquimetros')">Cancelar</button>
@@ -341,23 +372,31 @@ onMounted(loadCatalogs);
 
             <section v-else>
                 <h2>{{ editing.estacionamientos ? 'Editar espacio' : 'Nuevo espacio' }}</h2>
-                <form class="catalog-form" @submit.prevent="save('estacionamientos')">
+                <form class="catalog-form" v-bootstrap-validation @submit.prevent="save('estacionamientos')">
                     <label for="espacio-ubicacion">Ubicación</label>
                     <select id="espacio-ubicacion" v-model.number="forms.estacionamientos.ubicacion_id" required>
                         <option value="" disabled>Selecciona una ubicación</option>
                         <option v-for="ubicacion in ubicaciones" :key="ubicacion.id" :value="ubicacion.id">{{ locationLabel(ubicacion) }}</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona una ubicación.</div>
                     <small v-if="fieldErrors.ubicacion_id" class="error">{{ fieldErrors.ubicacion_id[0] }}</small>
 
                     <label for="espacio-codigo">Código del espacio</label>
-                    <input id="espacio-codigo" v-model.trim="forms.estacionamientos.codigo_espacio" required>
+                    <input
+                        id="espacio-codigo"
+                        v-model.trim="forms.estacionamientos.codigo_espacio"
+                        maxlength="255"
+                        required
+                    >
+                    <div class="invalid-feedback">Ingresa el código del espacio.</div>
                     <small v-if="fieldErrors.codigo_espacio" class="error">{{ fieldErrors.codigo_espacio[0] }}</small>
 
                     <label for="espacio-estado">Estado</label>
-                    <select id="espacio-estado" v-model="forms.estacionamientos.estado">
+                    <select id="espacio-estado" v-model="forms.estacionamientos.estado" required>
                         <option value="disponible">Disponible</option>
                         <option value="no disponible">No disponible</option>
                     </select>
+                    <div class="invalid-feedback">Selecciona un estado.</div>
 
                     <button type="submit">{{ editing.estacionamientos ? 'Guardar' : 'Crear espacio' }}</button>
                     <button v-if="editing.estacionamientos" type="button" @click="resetForm('estacionamientos')">Cancelar</button>

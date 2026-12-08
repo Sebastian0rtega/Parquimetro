@@ -130,23 +130,47 @@ onMounted(loadOperators);
 
         <section>
             <h2>{{ editingId ? 'Editar operador' : 'Nuevo operador' }}</h2>
-            <form @submit.prevent="saveOperator">
+            <form
+                class="needs-validation"
+                novalidate
+                v-bootstrap-validation
+                @submit.prevent="saveOperator"
+            >
                 <label for="rut">RUT</label>
-                <input id="rut" v-model.trim="form.Rut" name="Rut" required>
+                <input
+                    id="rut"
+                    v-model.trim="form.Rut"
+                    class="form-control"
+                    name="Rut"
+                    maxlength="255"
+                    required
+                >
+                <div class="invalid-feedback">Ingresa el RUT del operador.</div>
                 <small v-if="fieldErrors.Rut" class="error">{{ fieldErrors.Rut[0] }}</small>
 
                 <label for="nombre">Nombre</label>
-                <input id="nombre" v-model.trim="form.nombre" name="nombre" required>
+                <input
+                    id="nombre"
+                    v-model.trim="form.nombre"
+                    class="form-control"
+                    name="nombre"
+                    maxlength="255"
+                    required
+                >
+                <div class="invalid-feedback">Ingresa el nombre del operador.</div>
                 <small v-if="fieldErrors.nombre" class="error">{{ fieldErrors.nombre[0] }}</small>
 
                 <label for="estado">Estado</label>
-                <select id="estado" v-model="form.estado" name="estado">
+                <select id="estado" v-model="form.estado" class="form-select" name="estado" required>
                     <option value="activo">Activo</option>
                     <option value="inactivo">Inactivo</option>
                 </select>
+                <div class="invalid-feedback">Selecciona un estado.</div>
 
-                <button type="submit">{{ editingId ? 'Guardar' : 'Crear' }}</button>
-                <button v-if="editingId" type="button" @click="resetForm">Cancelar</button>
+                <button class="btn btn-primary" type="submit">{{ editingId ? 'Guardar' : 'Crear' }}</button>
+                <button v-if="editingId" class="btn btn-outline-secondary" type="button" @click="resetForm">
+                    Cancelar
+                </button>
             </form>
         </section>
 

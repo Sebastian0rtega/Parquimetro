@@ -161,14 +161,28 @@ onMounted(async () => {
             </button>
         </nav>
 
-        <form class="revenue-report-filters" @submit.prevent="loadReport">
+        <form class="revenue-report-filters" v-bootstrap-validation @submit.prevent="loadReport">
             <div>
                 <label for="report-from">Desde</label>
-                <input id="report-from" v-model="filters.desde" type="date" required>
+                <input
+                    id="report-from"
+                    v-model="filters.desde"
+                    type="date"
+                    :max="filters.hasta || undefined"
+                    required
+                >
+                <div class="invalid-feedback">Selecciona una fecha desde válida.</div>
             </div>
             <div>
                 <label for="report-to">Hasta</label>
-                <input id="report-to" v-model="filters.hasta" type="date" required>
+                <input
+                    id="report-to"
+                    v-model="filters.hasta"
+                    type="date"
+                    :min="filters.desde || undefined"
+                    required
+                >
+                <div class="invalid-feedback">Selecciona una fecha hasta válida.</div>
             </div>
             <div>
                 <label for="report-sector">Sector</label>

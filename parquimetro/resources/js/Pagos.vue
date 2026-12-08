@@ -159,6 +159,7 @@ onMounted(loadMovements);
                             <form
                                 v-if="!movement.pago"
                                 class="payment-form"
+                                v-bootstrap-validation
                                 @submit.prevent="registerPayment(movement)"
                             >
                                 <select
@@ -170,6 +171,7 @@ onMounted(loadMovements);
                                     <option value="debito">Débito</option>
                                     <option value="credito">Crédito</option>
                                 </select>
+                                <div class="invalid-feedback">Selecciona una forma de pago.</div>
                                 <button type="submit" :disabled="savingMovementId === movement.id">
                                     {{ savingMovementId === movement.id ? 'Guardando...' : 'Registrar pago' }}
                                 </button>

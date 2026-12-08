@@ -26,4 +26,38 @@ const page = path.startsWith('/maestros')
                             ? Pagos
                             : App;
 
-createApp(page).mount('#app');
+const app = createApp(page);
+const validationHandlers = new WeakMap();
+
+app.directive('bootstrap-validation', {
+    mounted(form) {
+        form.classList.add('needs-validation');
+        form.noValidate = true;
+
+        for (const control of form.querySelectorAll('input, select, textarea')) {
+            control.classList.add(control.tagName === 'SELECT' ? 'form-select' : 'form-control');
+        }
+
+        const validate = (event) => {
+            form.classList.add('was-validated');
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        };
+
+        validationHandlers.set(form, validate);
+        form.addEventListener('submit', validate, true);
+    },
+    unmounted(form) {
+        const validate = validationHandlers.get(form);
+
+        if (validate) {
+            form.removeEventListener('submit', validate, true);
+            validationHandlers.delete(form);
+        }
+    },
+});
+
+app.mount('#app');

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 
 function localDateInput() {
     const now = new Date();
@@ -11,21 +11,35 @@ function localDateInput() {
 }
 
 const today = localDateInput();
+const groupings = [
+    { id: 'operador', label: 'Operador', allLabel: 'Todos los operadores', optionsKey: 'operadores' },
+    { id: 'sector', label: 'Sector', allLabel: 'Todos los sectores', optionsKey: 'sectores' },
+    { id: 'ubicacion', label: 'Ubicación', allLabel: 'Todas las ubicaciones', optionsKey: 'ubicaciones' },
+];
 const filters = reactive({
     desde: today,
     hasta: today,
+    operador_id: '',
     sector_id: '',
+    ubicacion_id: '',
     agrupacion: 'operador',
 });
-const sectores = ref([]);
+const opciones = reactive({
+    operadores: [],
+    sectores: [],
+    ubicaciones: [],
+});
 const report = ref({ filas: [], totales: null });
 const loading = ref(false);
 const message = ref('');
-const groupings = [
-    { id: 'operador', label: 'Operador' },
-    { id: 'sector', label: 'Sector' },
-    { id: 'ubicacion', label: 'Ubicación' },
-];
+const grouping = computed(() => groupings.find((item) => item.id === filters.agrupacion));
+const groupingOptions = computed(() => opciones[grouping.value.optionsKey]);
+const groupingFilterId = computed({
+    get: () => filters[`${filters.agrupacion}_id`],
+    set: (value) => {
+        filters[`${filters.agrupacion}_id`] = value;
+    },
+});
 
 async function request(url) {
     const response = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -40,7 +54,7 @@ async function request(url) {
 
 async function loadOptions() {
     const result = await request('/informes-recaudacion/opciones');
-    sectores.value = result.sectores;
+    Object.assign(opciones, result);
 }
 
 async function loadReport() {
@@ -53,12 +67,12 @@ async function loadReport() {
             desde: filters.desde,
             hasta: filters.hasta,
         });
-        if (filters.sector_id) {
-            query.set('sector_id', filters.sector_id);
+        const groupingId = filters[`${filters.agrupacion}_id`];
+        if (groupingId) {
+            query.set(`${filters.agrupacion}_id`, groupingId);
         }
 
         report.value = await request(`/informes-recaudacion/datos?${query}`);
-        sectores.value = report.value.sectores;
     } catch (error) {
         message.value = error.message;
     } finally {
@@ -185,11 +199,15 @@ onMounted(async () => {
                 <div class="invalid-feedback">Selecciona una fecha hasta válida.</div>
             </div>
             <div>
-                <label for="report-sector">Sector</label>
-                <select id="report-sector" v-model="filters.sector_id">
-                    <option value="">Todos los sectores</option>
-                    <option v-for="sector in sectores" :key="sector.id" :value="String(sector.id)">
-                        {{ sector.nombre || `Sector ${sector.id}` }}
+                <label for="report-group-filter">{{ grouping.label }}</label>
+                <select
+                    id="report-group-filter"
+                    :key="filters.agrupacion"
+                    v-model="groupingFilterId"
+                >
+                    <option value="">{{ grouping.allLabel }}</option>
+                    <option v-for="option in groupingOptions" :key="option.id" :value="String(option.id)">
+                        {{ option.nombre || `${grouping.label} ${option.id}` }}
                     </option>
                 </select>
             </div>
@@ -212,7 +230,7 @@ onMounted(async () => {
             <table class="revenue-report-table">
                 <thead>
                     <tr>
-                        <th>{{ groupings.find((grouping) => grouping.id === filters.agrupacion)?.label }}</th>
+                        <th>{{ grouping.label }}</th>
                         <th>Cantidad</th>
                         <th>Recaudado</th>
                         <th>Efectivo</th>

@@ -77,19 +77,19 @@ function formatDateTime(value) {
         return '—';
     }
 
-    function formatDate(value) {
-        if (!value) {
-            return '—';
-        }
-
-        const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-        return new Intl.DateTimeFormat('es-CL').format(new Date(year, month - 1, day));
-    }
-
     return new Intl.DateTimeFormat('es-CL', {
         dateStyle: 'short',
         timeStyle: 'short',
     }).format(new Date(value));
+}
+
+function formatDate(value) {
+    if (!value) {
+        return '—';
+    }
+
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    return new Intl.DateTimeFormat('es-CL').format(new Date(year, month - 1, day));
 }
 
 function formatMoney(value) {
@@ -121,14 +121,14 @@ onMounted(loadMovements);
         </nav>
 
         <h1>Registro de pagos</h1>
-        <p>Registra un pago completo para un movimiento cerrado. El total se toma del monto calculado.</p>
+        <p>Al registrar el pago, se cierra el movimiento abierto y se calcula el monto por minutos completos.</p>
 
         <p v-if="message" :class="messageIsError ? 'error' : 'success'" role="status">
             {{ message }}
         </p>
 
         <section>
-            <h2>Movimientos cerrados</h2>
+            <h2>Movimientos y pagos</h2>
             <p v-if="loading">Cargando movimientos...</p>
             <p v-else-if="movimientos.length === 0">No hay movimientos cerrados para mostrar.</p>
             <table v-else>
@@ -150,10 +150,10 @@ onMounted(loadMovements);
                         <td>{{ movement.vehiculo?.patente || 'Sin vehículo' }}</td>
                         <td>{{ movement.estacionamiento?.codigo_espacio || 'Sin espacio' }}</td>
                         <td>{{ locationLabel(movement.estacionamiento?.ubicacion) }}</td>
-                        <td>{{ formatDateTime(movement.fecha_hora_salida) }}</td>
+                        <td>{{ movement.fecha_hora_salida ? formatDateTime(movement.fecha_hora_salida) : 'Se cierra al pagar' }}</td>
                         <td>{{ movement.operador?.nombre || 'Sin operador' }}</td>
-                        <td>{{ formatMoney(movement.monto_calculado) }}</td>
-                        <td>{{ movement.pago?.estado || 'sin pagar' }}</td>
+                        <td>{{ movement.monto_calculado === null ? 'Se calcula al pagar' : formatMoney(movement.monto_calculado) }}</td>
+                        <td>{{ movement.pago?.estado || (movement.fecha_hora_salida ? 'sin pagar' : 'En curso') }}</td>
                         <td>{{ movement.pago?.forma_pago || '—' }}</td>
                         <td>
                             <form
@@ -173,7 +173,7 @@ onMounted(loadMovements);
                                 </select>
                                 <div class="invalid-feedback">Selecciona una forma de pago.</div>
                                 <button type="submit" :disabled="savingMovementId === movement.id">
-                                    {{ savingMovementId === movement.id ? 'Guardando...' : 'Registrar pago' }}
+                                    {{ savingMovementId === movement.id ? 'Guardando...' : (movement.fecha_hora_salida ? 'Registrar pago' : 'Cerrar y pagar') }}
                                 </button>
                             </form>
                             <span v-else>{{ formatDate(movement.pago.fecha_pago) }}</span>

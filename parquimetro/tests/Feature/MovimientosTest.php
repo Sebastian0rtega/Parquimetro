@@ -30,6 +30,25 @@ class MovimientosTest extends AuthenticatedTestCase
             ->assertViewIs('welcome');
     }
 
+    public function test_movement_cannot_be_closed_from_the_movements_endpoint(): void
+    {
+        $records = $this->createMovementRecords();
+        $opened = $this->postJson('/movimientos', $this->movementData($records))
+            ->assertCreated();
+
+        $this->patchJson("/movimientos/{$opened->json('id')}/cerrar")
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('movimientos', [
+            'id' => $opened->json('id'),
+            'fecha_hora_salida' => null,
+        ]);
+        $this->assertDatabaseHas('estacionamientos', [
+            'id' => $records['space']->id,
+            'ocupado' => true,
+        ]);
+    }
+
     public function test_movement_can_be_opened_and_only_one_can_be_open_per_space(): void
     {
         $records = $this->createMovementRecords();
@@ -129,63 +148,6 @@ class MovimientosTest extends AuthenticatedTestCase
             'disponibilidad' => 'disponible',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['sector_id']);
-    }
-
-    public function test_closing_movement_supports_midnight_and_does_not_round_minutes_up(): void
-    {
-        $records = $this->createMovementRecords();
-        Carbon::setTestNow(Carbon::parse('2026-12-08 23:59:30'));
-        $opened = $this->postJson('/movimientos', $this->movementData($records))
-            ->assertCreated();
-
-        Carbon::setTestNow(Carbon::parse('2026-12-09 00:01:10'));
-
-        $this->patchJson("/movimientos/{$opened->json('id')}/cerrar")
-            ->assertOk()
-            ->assertJsonPath('minutos_totales', 1)
-            ->assertJsonPath('tarifa_aplicada', 30)
-            ->assertJsonPath('monto_calculado', 30);
-
-        $this->assertDatabaseHas('movimientos', [
-            'id' => $opened->json('id'),
-            'fecha_hora_salida' => '2026-12-09 00:01:10',
-        ]);
-        $this->assertDatabaseHas('estacionamientos', [
-            'id' => $records['space']->id,
-            'ocupado' => false,
-        ]);
-    }
-
-    public function test_partial_minute_is_not_billed_as_a_full_minute(): void
-    {
-        $records = $this->createMovementRecords();
-        Carbon::setTestNow(Carbon::parse('2026-12-08 12:00:00'));
-        $opened = $this->postJson('/movimientos', $this->movementData($records))
-            ->assertCreated();
-
-        Carbon::setTestNow(Carbon::parse('2026-12-08 12:00:59'));
-
-        $this->patchJson("/movimientos/{$opened->json('id')}/cerrar")
-            ->assertOk()
-            ->assertJsonPath('minutos_totales', 0)
-            ->assertJsonPath('monto_calculado', 0);
-    }
-
-    public function test_movement_keeps_the_rate_that_was_set_at_entry(): void
-    {
-        $records = $this->createMovementRecords();
-        Carbon::setTestNow(Carbon::parse('2026-12-08 12:00:00'));
-        $opened = $this->postJson('/movimientos', $this->movementData($records))
-            ->assertCreated();
-
-        $records['location']->update(['tarifa' => 100]);
-        $records['sector']->update(['tarifa_adicional' => 10]);
-        Carbon::setTestNow(Carbon::parse('2026-12-08 12:01:00'));
-
-        $this->patchJson("/movimientos/{$opened->json('id')}/cerrar")
-            ->assertOk()
-            ->assertJsonPath('tarifa_aplicada', 30)
-            ->assertJsonPath('monto_calculado', 30);
     }
 
     public function test_negative_adjusted_rate_is_rejected_without_occupying_space(): void

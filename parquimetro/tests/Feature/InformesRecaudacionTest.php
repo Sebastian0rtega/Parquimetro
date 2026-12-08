@@ -30,7 +30,9 @@ class InformesRecaudacionTest extends AuthenticatedTestCase
 
         $this->getJson('/informes-recaudacion/opciones')
             ->assertOk()
-            ->assertJsonPath('sectores.0.id', $context['sector']->id);
+            ->assertJsonPath('operadores.0.id', $context['operator']->id)
+            ->assertJsonPath('sectores.0.id', $context['sector']->id)
+            ->assertJsonPath('ubicaciones.0.id', $context['location']->id);
     }
 
     public function test_operator_report_aggregates_paid_payments_with_filters(): void
@@ -84,6 +86,84 @@ class InformesRecaudacionTest extends AuthenticatedTestCase
             ->assertJsonPath('filas.0.recaudado', 1200)
             ->assertJsonPath('filas.1.nombre', 'Plaza')
             ->assertJsonPath('filas.1.recaudado', 3000);
+    }
+
+    public function test_each_grouping_can_be_filtered_by_its_own_dimension(): void
+    {
+        $center = $this->createContext('Centro', 'Plaza', 'Ana');
+        $north = $this->createContext('Norte', 'Costanera', 'Beto');
+        $this->createPayment($center, 1000, 'efectivo', '2026-12-08');
+        $this->createPayment($north, 1200, 'debito', '2026-12-08');
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => '2026-12-08',
+            'hasta' => '2026-12-08',
+            'agrupacion' => 'operador',
+            'operador_id' => $north['operator']->id,
+        ]))
+            ->assertOk()
+            ->assertJsonCount(1, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Beto');
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => '2026-12-08',
+            'hasta' => '2026-12-08',
+            'agrupacion' => 'sector',
+            'sector_id' => $center['sector']->id,
+        ]))
+            ->assertOk()
+            ->assertJsonCount(1, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Centro');
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => '2026-12-08',
+            'hasta' => '2026-12-08',
+            'agrupacion' => 'ubicacion',
+            'ubicacion_id' => $north['location']->id,
+        ]))
+            ->assertOk()
+            ->assertJsonCount(1, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Costanera');
+    }
+
+    public function test_demo_payments_are_split_by_operator_sector_and_location(): void
+    {
+        $this->seed();
+        $date = today()->toDateString();
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => $date,
+            'hasta' => $date,
+            'agrupacion' => 'operador',
+        ]))
+            ->assertOk()
+            ->assertJsonCount(2, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Operador Demo')
+            ->assertJsonPath('filas.0.cantidad', 5)
+            ->assertJsonPath('filas.0.recaudado', 111000)
+            ->assertJsonPath('filas.1.nombre', 'Operador Norte Demo')
+            ->assertJsonPath('filas.1.cantidad', 1)
+            ->assertJsonPath('filas.1.recaudado', 18000);
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => $date,
+            'hasta' => $date,
+            'agrupacion' => 'sector',
+        ]))
+            ->assertOk()
+            ->assertJsonCount(2, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Centro de demostración')
+            ->assertJsonPath('filas.1.nombre', 'Norte de demostración');
+
+        $this->getJson('/informes-recaudacion/datos?'.http_build_query([
+            'desde' => $date,
+            'hasta' => $date,
+            'agrupacion' => 'ubicacion',
+        ]))
+            ->assertOk()
+            ->assertJsonCount(2, 'filas')
+            ->assertJsonPath('filas.0.nombre', 'Paseo Demo')
+            ->assertJsonPath('filas.1.nombre', 'Plaza Demo');
     }
 
     public function test_empty_revenue_report_returns_zero_totals(): void

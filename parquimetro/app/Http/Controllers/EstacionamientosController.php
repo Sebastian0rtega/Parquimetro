@@ -30,7 +30,18 @@ class EstacionamientosController extends Controller
     public function update(Request $request, Estacionamientos $estacionamientos): JsonResponse
     {
         $this->ensureNotOccupied($estacionamientos);
-        $estacionamientos->update($this->validateSpace($request, $estacionamientos));
+        $validated = $this->validateSpace($request, $estacionamientos);
+
+        if (
+            (int) $validated['ubicacion_id'] !== (int) $estacionamientos->ubicacion_id
+            && $estacionamientos->movimientos()->exists()
+        ) {
+            throw ValidationException::withMessages([
+                'ubicacion_id' => 'No se puede cambiar de ubicación un espacio que ya tiene movimientos.',
+            ]);
+        }
+
+        $estacionamientos->update($validated);
 
         return response()->json($estacionamientos->refresh()->load('ubicacion.sector:id,nombre'));
     }

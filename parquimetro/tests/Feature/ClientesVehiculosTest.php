@@ -21,14 +21,19 @@ class ClientesVehiculosTest extends TestCase
     public function test_client_and_vehicle_can_be_created_with_their_relationship(): void
     {
         $client = $this->postJson('/clientes', [
-            'rut' => '12.345.678-9',
+            'rut' => '12.345.678-5',
             'nombre' => 'Ana Pérez',
             'telefono' => '+56912345678',
             'correo' => 'ana@example.com',
             'estado' => 'activo',
         ])->assertCreated()
-            ->assertJsonPath('rut', '12.345.678-9')
+            ->assertJsonPath('rut', '12.345.678-5')
             ->json();
+
+        $this->assertDatabaseHas('clientes', [
+            'id' => $client['id'],
+            'rut_normalizado' => '123456785',
+        ]);
 
         $this->postJson('/vehiculos', [
             'cliente_id' => $client['id'],
@@ -48,7 +53,7 @@ class ClientesVehiculosTest extends TestCase
     public function test_customer_rut_and_email_must_be_unique(): void
     {
         Clientes::create([
-            'rut' => '12.345.678-9',
+            'rut' => '12.345.678-5',
             'nombre' => 'Ana Pérez',
             'telefono' => '+56912345678',
             'correo' => 'ana@example.com',
@@ -56,7 +61,7 @@ class ClientesVehiculosTest extends TestCase
         ]);
 
         $this->postJson('/clientes', [
-            'rut' => '12.345.678-9',
+            'rut' => '123456785',
             'nombre' => 'Otra persona',
             'telefono' => '+56987654321',
             'correo' => 'otra@example.com',
@@ -74,10 +79,22 @@ class ClientesVehiculosTest extends TestCase
             ->assertJsonValidationErrors(['correo']);
     }
 
+    public function test_invalid_chilean_rut_is_rejected_for_clients(): void
+    {
+        $this->postJson('/clientes', [
+            'rut' => '12.345.678-9',
+            'nombre' => 'Ana Pérez',
+            'telefono' => '+56912345678',
+            'correo' => 'ana@example.com',
+            'estado' => 'activo',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['rut']);
+    }
+
     public function test_vehicle_plate_must_be_unique(): void
     {
         $client = Clientes::create([
-            'rut' => '12.345.678-9',
+            'rut' => '12.345.678-5',
             'nombre' => 'Ana Pérez',
             'telefono' => '+56912345678',
             'correo' => 'ana@example.com',
@@ -102,7 +119,7 @@ class ClientesVehiculosTest extends TestCase
     public function test_clients_and_vehicles_can_be_updated_and_inactivated(): void
     {
         $client = Clientes::create([
-            'rut' => '12.345.678-9',
+            'rut' => '12.345.678-5',
             'nombre' => 'Ana Pérez',
             'telefono' => '+56912345678',
             'correo' => 'ana@example.com',
@@ -116,7 +133,7 @@ class ClientesVehiculosTest extends TestCase
         ]);
 
         $this->putJson("/clientes/{$client->id}", [
-            'rut' => '12.345.678-9',
+            'rut' => '12.345.678-5',
             'nombre' => 'Ana María Pérez',
             'telefono' => '+56912345678',
             'correo' => 'ana@example.com',
